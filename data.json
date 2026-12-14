@@ -1,0 +1,621 @@
+{
+  "source": "workbench.html",
+  "scenarios": [
+    {
+      "id": "ai_saas",
+      "pill": "🤖 AI 工具 SaaS",
+      "name": "ClipFlow AI 脚本工作台",
+      "audience": "没时间写文案的个体老板与知识博主",
+      "outcome": "输入1个选题3分钟生成高完播口播稿与分镜",
+      "model": "saas",
+      "netType": "single",
+      "pmf": "sticky",
+      "runway": "short",
+      "margin": 82,
+      "res": [
+        "ip",
+        "seeds",
+        "fastdev"
+      ],
+      "base": {
+        "traffic": 6000,
+        "capture": 5,
+        "conv": 4,
+        "aov": 99,
+        "mult": 1.1,
+        "loopK": 0.05,
+        "spend": 1561,
+        "brand": 25
+      }
+    },
+    {
+      "id": "opc_ip",
+      "pill": "🎓 知识一人公司",
+      "name": "AI 自动化获客实战营",
+      "audience": "想靠AI放大产能的独立顾问与小微主理人",
+      "outcome": "14天搭好内容引流+私域自动追销闭环",
+      "model": "course",
+      "netType": "single",
+      "pmf": "sticky",
+      "runway": "short",
+      "margin": 88,
+      "res": [
+        "ip",
+        "list",
+        "partners"
+      ],
+      "base": {
+        "traffic": 8500,
+        "capture": 4.2,
+        "conv": 3.5,
+        "aov": 299,
+        "mult": 1.08,
+        "loopK": 0.08,
+        "spend": 2400,
+        "brand": 30
+      }
+    },
+    {
+      "id": "new_ecom",
+      "pill": "🍵 新消费品牌",
+      "name": "山野醒神 · 零糖草本冷萃饮",
+      "audience": "下午三点开会犯困又怕奶茶发胖的写字楼白领",
+      "outcome": "3秒冷水即溶提神且零卡无负担",
+      "model": "ecom",
+      "netType": "single",
+      "pmf": "mature",
+      "runway": "long",
+      "margin": 58,
+      "res": [
+        "seeds",
+        "partners"
+      ],
+      "base": {
+        "traffic": 38000,
+        "capture": 7.5,
+        "conv": 6.5,
+        "aov": 79,
+        "mult": 1.35,
+        "loopK": 0.1,
+        "spend": 46000,
+        "brand": 12
+      }
+    },
+    {
+      "id": "bi_comm",
+      "pill": "🌐 双边撮合社区",
+      "name": "IndieMatch 开发者×增长搭档社",
+      "audience": "懂写代码不会卖产品的独立开发者与增长运营",
+      "outcome": "48小时匹配经过验证的联创商业搭档",
+      "model": "platform",
+      "netType": "bilateral",
+      "pmf": "untested",
+      "runway": "short",
+      "margin": 85,
+      "res": [
+        "ip",
+        "fastdev"
+      ],
+      "base": {
+        "traffic": 2400,
+        "capture": 6,
+        "conv": 2.2,
+        "aov": 129,
+        "mult": 1,
+        "loopK": 0.12,
+        "spend": 600,
+        "brand": 25
+      }
+    },
+    {
+      "id": "b2b_srv",
+      "pill": "🏢 B2B 高客单企服",
+      "name": "智单云 · 制造工厂出海询盘系统",
+      "audience": "年产值3000万以上想拿海外直客的传统工厂老板",
+      "outcome": "60天跑通海外独立站精准询盘与AI跟进",
+      "model": "b2b",
+      "netType": "single",
+      "pmf": "sticky",
+      "runway": "long",
+      "margin": 65,
+      "res": [
+        "seeds",
+        "list",
+        "partners"
+      ],
+      "base": {
+        "traffic": 1200,
+        "capture": 3.2,
+        "conv": 4,
+        "aov": 19800,
+        "mult": 1.2,
+        "loopK": 0.06,
+        "spend": 12000,
+        "brand": 20
+      }
+    }
+  ],
+  "benchmarks": {
+    "saas": {
+      "traffic": 5000,
+      "capture": 9,
+      "conv": 6,
+      "aov": 129,
+      "mult": 1.85,
+      "loopK": 0.25,
+      "spend": 1500,
+      "margin": 82
+    },
+    "course": {
+      "traffic": 6000,
+      "capture": 8,
+      "conv": 5.5,
+      "aov": 299,
+      "mult": 1.9,
+      "loopK": 0.28,
+      "spend": 1500,
+      "margin": 88
+    },
+    "ecom": {
+      "traffic": 20000,
+      "capture": 11,
+      "conv": 8.5,
+      "aov": 89,
+      "mult": 1.75,
+      "loopK": 0.22,
+      "spend": 18000,
+      "margin": 58
+    },
+    "platform": {
+      "traffic": 3000,
+      "capture": 10,
+      "conv": 5.5,
+      "aov": 99,
+      "mult": 1.6,
+      "loopK": 0.38,
+      "spend": 800,
+      "margin": 85
+    },
+    "b2b": {
+      "traffic": 1500,
+      "capture": 5,
+      "conv": 6.5,
+      "aov": 15000,
+      "mult": 1.55,
+      "loopK": 0.2,
+      "spend": 10000,
+      "margin": 65
+    }
+  },
+  "masters": [
+    {
+      "id": "dib",
+      "crest": "1P",
+      "filterTag": "v_capture",
+      "valve": "capture",
+      "name": "艾伦·迪普",
+      "book": "《一页纸营销计划》",
+      "buffLabel": "狩猎改农耕诱饵 (进池率 ×1.42 · 绿弧线 +0.06)",
+      "delta": {
+        "captureMult": 1.42,
+        "loopKAdd": 0.06
+      },
+      "askFn": "(st) => `进池率目前 ${st.sim.capture}%——你是不是第一次见面就冲 97% 还在观望的路人硬甩 ¥${st.sim.aov} 收款码逼人结婚？`",
+      "playFn": "() => `花2小时做一份《10分钟避坑自查清单/速算表》当免费诱饵先抓私域（注意：须让用户180秒内爽到第一下，严禁发50页吃灰PDF）。`"
+    },
+    {
+      "id": "hormozi",
+      "crest": "100M",
+      "filterTag": "v_conv",
+      "valve": "conv",
+      "name": "Alex Hormozi",
+      "book": "《$100M Offers & Leads》",
+      "buffLabel": "价值等式砍分母 (成交率 ×1.35 · 客单 +15%)",
+      "delta": {
+        "convMult": 1.35,
+        "aovMult": 1.15
+      },
+      "askFn": "(st, m) => `当前生死比 ${m.ratioText}！菜鸟只会吹“学完月入十万”，你怎么把客户等待见效的时间和动手精力砍到接近 0？`",
+      "playFn": "() => `免费公开全部原理秘密，收费卖“填3个词15分钟出成品的傻瓜模板包”，配“14天不值秒退全款且赠品白送”的超越零风险承诺。`"
+    },
+    {
+      "id": "brunson",
+      "crest": "RF",
+      "filterTag": "v_conv",
+      "valve": "aov",
+      "name": "罗素·布兰森",
+      "book": "罗素·拉塞尔/布兰森三部曲",
+      "buffLabel": "黄金3秒顺手买自清偿 (首单客单价 +30%)",
+      "delta": {
+        "aovMult": 1.3
+      },
+      "askFn": "(st, m) => `首单自清偿回本率 ${m.sloText}！客户掏手机准备付款最不设防的那 3 秒，按钮上方加了勾选顺手买（Order Bump）吗？`",
+      "playFn": "(st) => `在付款按钮上方加勾选框：“[√] 顺手 +¥${Math.max(19, Math.round(st.sim.aov * 0.3))} 带走 50 套现成爆款案例源码库”，冲刺首单当天100%赚回广告费！`"
+    },
+    {
+      "id": "kennedy",
+      "crest": "DK",
+      "filterTag": "v_conv",
+      "valve": "aov",
+      "name": "丹·肯尼迪",
+      "book": "丹·肯尼迪直接反应书系",
+      "buffLabel": "7封破防自曝追销信 (复购升单倍数 +0.38x)",
+      "delta": {
+        "multAdd": 0.38
+      },
+      "askFn": "(st, m) => `每月进池没买的 ${Math.max(0, Math.round(m.leads - m.paidBuyers))} 个潜客是不是放凉了？80% 成交都在第 5~12 次跟进之后！`",
+      "playFn": "() => `写好 7 封自动追销信：开头主动坦白 1 个真实小缺点卸掉防备 → 同类人逆袭实证 → FAQ 破借口 → 涨价/关门倒计时。`"
+    },
+    {
+      "id": "abraham",
+      "crest": "JA",
+      "filterTag": "v_loop",
+      "valve": "reach",
+      "name": "杰·亚伯拉罕",
+      "book": "杰·亚伯拉罕增量营销书系",
+      "buffLabel": "宿主70%让利劫流 (零广告费流量+35% · 成交×1.12)",
+      "delta": {
+        "trafficMult": 1.35,
+        "convMult": 1.12
+      },
+      "askFn": "(st) => `谁早就花几年攒齐了大批「${st.audience}」却完全不和你竞争？你敢把首单 70% 利润直接分给他换一次强背书专场吗？`",
+      "playFn": "() => `找 2~3 家上下游互补群主/博主，把产品包装成他的宠粉内部特权，首单70%分他做经费，你零广告费白拿精准付费老客！`"
+    },
+    {
+      "id": "probst",
+      "crest": "AS",
+      "filterTag": "v_loop",
+      "valve": "loopK",
+      "name": "Probst × 迪普",
+      "book": "《Assemblage》身份调配",
+      "buffLabel": "通关战报勋章激活绿弧线 (飞轮K +0.14)",
+      "delta": {
+        "loopKAdd": 0.14
+      },
+      "askFn": "(st) => `客户第一次用出成果时，你是只弹一句冷冰冰的“保存成功”，还是给了他一张忍不住发朋友圈炫耀的身份名片？`",
+      "playFn": "() => `在用户首次拿到成果那 1 秒弹出高颜值《效率击败94%同行战报卡 + 赠友免单特权》，强力点亮顶部「绿弧线」老带新！`"
+    },
+    {
+      "id": "ellis",
+      "crest": "HG",
+      "filterTag": "v_capture",
+      "valve": "capture",
+      "name": "肖恩·埃利斯",
+      "book": "《Hacking Growth》",
+      "buffLabel": "180秒啊哈前置+ICE周实验 (进池×1.18 · 复购+0.15x)",
+      "delta": {
+        "captureMult": 1.18,
+        "multAdd": 0.15
+      },
+      "askFn": "() => `留存满30天的铁粉第一天做过、而流失路人没做的动作是什么？新客进门前 180 秒能亲手撞上这一下吗？`",
+      "playFn": "(st) => `砍掉注册后一切多余表单，强推新客 3 分钟内拿到首份「${st.outcome}」成果；每周固定跑 2 个高 ICE 微实验。`"
+    },
+    {
+      "id": "christensen",
+      "crest": "JT",
+      "filterTag": "v_conv",
+      "valve": "conv",
+      "name": "克里斯坦森",
+      "book": "《Competing Against Luck》",
+      "buffLabel": "暴打免费土办法+零迁移焦虑 (成交率 ×1.22)",
+      "delta": {
+        "convMult": 1.22
+      },
+      "askFn": "(st) => `没买你之前，${st.audience}正在用什么免费土办法（Excel/人工硬扛）凑合？拦住他的是不是怕迁移上手太麻烦？`",
+      "playFn": "() => `首屏别跟同行比参数！直接算清“继续用免费土办法硬扛”每月暗亏多少时间钱，并给一键导入模板拆掉迁移焦虑。`"
+    },
+    {
+      "id": "chen",
+      "crest": "CS",
+      "filterTag": "v_loop",
+      "valve": "loopK",
+      "name": "安德鲁·陈",
+      "book": "《The Cold Start Problem》",
+      "buffLabel": "单机工具切入+百人原子高密度 (绿弧线K +0.16)",
+      "delta": {
+        "loopKAdd": 0.16
+      },
+      "askFn": "() => `产品只有1个人用有价值吗？没价值的话把几千人撒在全国必死无疑，你的第一个百人最小原子网络在哪？`",
+      "playFn": "() => `拆一个免登录“30秒在线自测小工具”切入留人，团队手工一对一跪舔前 15 位贡献 90% 价值的难边核心供给大神。`"
+    },
+    {
+      "id": "sharp",
+      "crest": "HB",
+      "filterTag": "v_loop",
+      "valve": "reach",
+      "name": "拜伦·夏普",
+      "book": "《How Brands Grow》",
+      "buffLabel": "5大新CEP场景词抓轻买家 (顶层触达 +28%)",
+      "delta": {
+        "trafficMult": 1.28
+      },
+      "askFn": "(st) => `遮住Logo用户还认得出你吗？除了主打卖点，${st.audience}还有哪 5 个狼狈时刻会突然想起找这类方案？`",
+      "playFn": "() => `别只在小私域薅老客！按“何时/何地/何种心情”铺设 5 个细分品类入口词（CEP）抓轻买家，全年锁死 2 个独特视觉锤。`"
+    },
+    {
+      "id": "binet",
+      "crest": "LS",
+      "filterTag": "v_loop",
+      "valve": "loopK",
+      "name": "Binet & Field",
+      "book": "《The Long and the Short of It》",
+      "buffLabel": "增配绝不打折+60:40心智储蓄 (抗衰减复利)",
+      "delta": {
+        "brandSet": 45,
+        "loopKAdd": 0.06
+      },
+      "askFn": "() => `你是不是一没单就打五折促转化，把老客全训成了“不打折绝不买的等促党”？`",
+      "playFn": "() => `死守红线：增配赠品，绝不直接降价！现金充裕后按 60:40 配比长线干货/情感内容，在垂直窄圈做到局部声量霸屏 (ESOV>0)。`"
+    },
+    {
+      "id": "burgess",
+      "crest": "NM",
+      "filterTag": "v_capture",
+      "valve": "reach",
+      "name": "Burgess 夫妇",
+      "book": "《The New Marketing》",
+      "buffLabel": "创始人活人代言+避坑词截胡 (流量+18% 进池×1.14)",
+      "delta": {
+        "trafficMult": 1.18,
+        "captureMult": 1.14
+      },
+      "askFn": "(st) => `客户掏钱前去搜“${st.name} 靠谱吗/怎么选”时能看到你的真诚横评吗？还在发没人看的官方蓝V通稿？`",
+      "playFn": "() => `启动 Inside-Out 创始人与一线团队真人第一人称发声（公开帮客户踩坑复盘），主动写《本品类选型避坑实话》截胡比价客。`"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "sp1",
+      "zone": "cold",
+      "masterId": "abraham",
+      "lens": "杰·亚伯拉罕 · 宿主70%让利寄生法",
+      "title": "零广告费劫流：把首单 70% 利润直接分给上下游群主换专场",
+      "twist": "与其把钱交给广告平台竞价亏本，不如把整个前端破冰品变成互补群主用来“宠粉长脸”的内部特权福利！",
+      "hookFn": "(st) => `发给互补群主私信：“X老师，我专门为咱们【${st.audience}】做了一套能【${st.outcome}】的速成工具包（对外正价¥${st.sim.aov}）。我想给咱们群老铁开20个内部特权名额当您的宠粉福利，而且首单成交金额 70% 直接分给您做社群经费，您看这周五发个群福利合适吗？”`",
+      "step48h": "今晚列出 15 个客群重合但不竞争的垂直群主/播客/号主，发去上述提案，只要谈成 2 家就能零广告费白拿首批精准付费客。",
+      "metric": "宿主合作回复率 ≥ 20% & 专场当天进池人数"
+    },
+    {
+      "id": "sp2",
+      "zone": "magnet",
+      "masterId": "hormozi",
+      "lens": "霍莫齐 · 免费送全部秘密卖执行拐杖",
+      "title": "反向泄密诱饵：把压箱底 SOP 100% 免费摊开，只卖省时间的现成模板",
+      "twist": "越藏着掖着用户越防备；当你把别人卖999元的完整原理免费摊开，读者会惊叹“免费都这么狠”，然后乖乖为省时间买你的傻瓜模板！",
+      "hookFn": "(st) => `爆款图文/口播开头：“别再花几千块学怎么【${st.outcome}】了！我踩坑300小时总结的内部全流程SOP今天一字不删全公开（文末可直接领我配好的3分钟填空即用模板包）”`",
+      "step48h": "挑出你最硬核的 1 套方法免费发长文/实操视频，仅把“180秒就能跑出结果的现成模板包”设为加私域诱饵。",
+      "metric": "内容收藏转发比 & 私域诱饵认领进池率 ≥ 8%"
+    },
+    {
+      "id": "sp3",
+      "zone": "close",
+      "masterId": "kennedy",
+      "lens": "丹·肯尼迪 · 破防自曝劝退法",
+      "title": "丑话说前头：在购买页首屏主动劝退 2 类人并坦白 1 个小缺点",
+      "twist": "买家对“完美神药”早已免疫。主动坦白一个无伤大雅的小局限，能在一秒内击穿消费者的防骗铠甲！",
+      "hookFn": "(st) => `落地页置顶破防话术：“掏钱前请先看丑话：① 我们界面走极客实用风，没做花哨动画；② 如果你指望买回去连10分钟都不花就躺赢，请千万别买！但如果你是真想在今天下班前搞定【${st.outcome}】的实干派，试用14天觉得不值秒退全款，连赠品也白送你留念！”`",
+      "step48h": "在购买页或成交朋友圈置顶加上这段“自曝小缺点 + 超越零风险承诺”，对比测试未来7天的咨询成交率。",
+      "metric": "犹豫潜客下单转化率提升幅度"
+    },
+    {
+      "id": "sp4",
+      "zone": "close",
+      "masterId": "brunson",
+      "lens": "罗素·布兰森 · 扫码黄金3秒顺手买 (Order Bump)",
+      "title": "不加一分流量费，在付款按钮上方加一行勾选框实现首单当天回本",
+      "twist": "客户决定掏钱包扫码的那 3 秒钟防备心最低！此时顺手递一个高互补“省时源码包”，通常有 25%~35% 的人直接勾上！",
+      "hookFn": "(st) => `收银台付款按钮上方黄框：“[√] 顺手勾选特惠 (+¥${Math.max(19, Math.round(st.sim.aov * 0.3))})：一并打包 91% 老客都会配齐的《50套拿来即抄高转化私藏案例源码库》（仅限本次结账顺手加购，单买需¥199）”`",
+      "step48h": "把你手头的历史案例/检查清单/提示词打包成零边际成本加购包，挂在主商品付款按钮正上方测勾选率。",
+      "metric": "顺手加购勾选率（目标 ≥25%）& 首单自清偿率 SLO%"
+    },
+    {
+      "id": "sp5",
+      "zone": "close",
+      "masterId": "christensen",
+      "lens": "克里斯坦森 · 暴打免费土办法算账帖",
+      "title": "别跟同行比参数！直接算清客户“继续用免费土办法硬扛”每月暗亏多少钱",
+      "twist": "你真正的最大竞品不是同行，而是客户正在凑合用的 Excel、备忘录和熬夜苦力！",
+      "hookFn": "(st) => `首屏算账对比钩子：“很多【${st.audience}】觉得省下¥${st.sim.aov}很划算，但算过这笔账吗？你每次手工硬憋【${st.outcome}】耗掉4小时×时薪150元 = 每次暗亏¥600！用这套一键模板只要180秒，第一单就替你把半年的冤枉时间赎回来。”`",
+      "step48h": "画一张『自己土办法硬扛暗亏¥600 vs 用工具3分钟搞定』的极简算账对比图放到落地页第一屏。",
+      "metric": "落地页首屏停留率 & 直接下单转化率"
+    },
+    {
+      "id": "sp6",
+      "zone": "cold",
+      "masterId": "chen",
+      "lens": "安德鲁·陈 · 30秒在线自测小工具木马",
+      "title": "别一上来就推重产品！拆一个免注册“30秒诊断测算器”当流量木马",
+      "twist": "卖重产品解释成本极高；把前10%价值拆成点开即出体检分数的趣味小工具，获客阻力直接降维10倍！",
+      "hookFn": "(st) => `社群/朋友圈传播钩子：“刚搓了一个免费的【${st.audience}效率漏损30秒自测器】，填3个数直接算出你卡在哪个阀门+自动开出前3步止血方案，免登录点开即测 👉”`",
+      "step48h": "花半天用表单或单页网页搭一个“输入3个现状自动出诊断评级”的小测算器，测完结果页顺势引导领完整工具包。",
+      "metric": "小工具完测率 ≥ 65% & 测完加私域率"
+    },
+    {
+      "id": "sp7",
+      "zone": "loop",
+      "masterId": "probst",
+      "lens": "Probst × 迪普 · 交付首周“身份炫耀战报卡”",
+      "title": "把干巴巴的“已完成”变成客户忍不住发朋友圈的体面身份勋章，点亮绿弧线",
+      "twist": "没人爱帮商家转硬广海报，但人人都渴望顺手展示“我很专业、走在行业最前面”的体面身份！",
+      "hookFn": "(st) => `成果弹窗触发文案：“🎉 恭喜跑出首份【${st.outcome}】！系统已生成你的专属《效率击败94%同行实战战报卡》，顺手晒出卡片附带你的暗号，朋友可白领1次特权体验，你自动入账双倍额度！”`",
+      "step48h": "设计一张去广告味、高审美的“用户成果战报卡”，在客户第一次跑出成果那 1 秒弹出并附带双赢赠友特权。",
+      "metric": "老客主动晒单率 & 绿弧线飞轮系数 K"
+    },
+    {
+      "id": "sp8",
+      "zone": "magnet",
+      "masterId": "burgess",
+      "lens": "Burgess × 夏普 · 截胡掏钱前最后5分钟避坑词",
+      "title": "主动写出全网最老实客观的《本品类选型红黑榜》，截胡正在比价的高意向客",
+      "twist": "处于混沌比价期的买家一定会搜“XX靠谱吗/怎么选”。谁敢把行业实话和选型标准摊开讲透，谁就赢走最高信任！",
+      "hookFn": "(st) => `搜索截胡标题：“【${st.audience}】挑选方案避坑实话：市面上4种主流做法优缺点横评（含哪类人根本没必要花钱买我们家的实话建议）”`",
+      "step48h": "整理客户买前最常问的 5 个比价顾虑，由创始人第一人称写一篇坦诚选型指南铺到搜索平台，文末挂《选型打分表》诱饵。",
+      "metric": "搜索长尾词自然进池人数 & 咨询成交率"
+    }
+  ],
+  "views": [
+    "reactor",
+    "council",
+    "sparks"
+  ],
+  "dom": {
+    "ids": [
+      "activeCardsCount",
+      "alchemyReels",
+      "beforeAfterStrip",
+      "blueprintBody",
+      "blueprintDrawer",
+      "bottleneckCallTag",
+      "btnApplyProfile",
+      "btnCloseBlueprint",
+      "btnCloseProfile",
+      "btnCopyBlueprintMd",
+      "btnCopyHookText",
+      "btnFillIndustryAvg",
+      "btnJumpBottleneck",
+      "btnOpenBlueprint",
+      "btnOpenProfile",
+      "btnPinSpark",
+      "btnPrevSpark",
+      "btnResetBaseline",
+      "btnShowCoachAgain",
+      "btnSoundToggle",
+      "btnSpinSpark",
+      "btnThemeSwitch",
+      "btnToggleCoach",
+      "btnUndoSim",
+      "canvasContainer",
+      "chartContainer",
+      "coachSection",
+      "coachStepsGrid",
+      "councilStageTag",
+      "councilVerdictHeadline",
+      "councilVerdictSub",
+      "drawerResources",
+      "fadersContainer",
+      "hookRawText",
+      "inpAudience",
+      "inpBaseAov",
+      "inpBaseCapture",
+      "inpBaseConv",
+      "inpBaseLoopK",
+      "inpBaseMult",
+      "inpBaseSpend",
+      "inpBaseTraffic",
+      "inpBizName",
+      "inpMarginPct",
+      "inpOutcome",
+      "masterCardsDeck",
+      "masterFilterPills",
+      "monthHoverReadout",
+      "pinnedCount",
+      "presetBar",
+      "profileDrawer",
+      "reactorCanvas",
+      "selModel",
+      "selNetType",
+      "selRunwayPmf",
+      "soundIcon",
+      "sparkMiniGrid",
+      "sparkOutputCard",
+      "sparkPoolCounter",
+      "sparkZoneSelect",
+      "stagePillTag",
+      "telemetryCards",
+      "tensionCompassGrid",
+      "themeIcon",
+      "toastEl",
+      "topProjectLabel",
+      "valveInspectorBox",
+      "valveTabsGrid",
+      "view-council",
+      "view-reactor",
+      "view-sparks",
+      "yearTotalFooter"
+    ],
+    "idsWritten": [
+      "activeCardsCount",
+      "alchemyReels",
+      "beforeAfterStrip",
+      "blueprintBody",
+      "blueprintDrawer",
+      "bottleneckCallTag",
+      "btnApplyProfile",
+      "btnCloseBlueprint",
+      "btnCloseProfile",
+      "btnCopyBlueprintMd",
+      "btnCopyHookText",
+      "btnFillIndustryAvg",
+      "btnJumpBottleneck",
+      "btnOpenBlueprint",
+      "btnOpenProfile",
+      "btnPinSpark",
+      "btnPrevSpark",
+      "btnResetBaseline",
+      "btnShowCoachAgain",
+      "btnSoundToggle",
+      "btnSpinSpark",
+      "btnThemeSwitch",
+      "btnToggleCoach",
+      "btnUndoSim",
+      "canvasContainer",
+      "chartContainer",
+      "coachSection",
+      "coachStepsGrid",
+      "councilStageTag",
+      "councilVerdictHeadline",
+      "councilVerdictSub",
+      "drawerResources",
+      "fadersContainer",
+      "inpAudience",
+      "inpBaseAov",
+      "inpBaseCapture",
+      "inpBaseConv",
+      "inpBaseLoopK",
+      "inpBaseMult",
+      "inpBaseSpend",
+      "inpBaseTraffic",
+      "inpBizName",
+      "inpMarginPct",
+      "inpOutcome",
+      "masterCardsDeck",
+      "monthHoverReadout",
+      "pinnedCount",
+      "presetBar",
+      "profileDrawer",
+      "reactorCanvas",
+      "selModel",
+      "selNetType",
+      "selRunwayPmf",
+      "soundIcon",
+      "sparkMiniGrid",
+      "sparkOutputCard",
+      "sparkPoolCounter",
+      "sparkZoneSelect",
+      "stagePillTag",
+      "telemetryCards",
+      "tensionCompassGrid",
+      "themeIcon",
+      "toastEl",
+      "topProjectLabel",
+      "valveInspectorBox",
+      "valveTabsGrid",
+      "yearTotalFooter"
+    ],
+    "dataHooks": [
+      "data-coach",
+      "data-dres",
+      "data-equipcard",
+      "data-fkey",
+      "data-inspdoc",
+      "data-mfilter",
+      "data-midx",
+      "data-pickspark",
+      "data-sc",
+      "data-stepdir",
+      "data-theme",
+      "data-view",
+      "data-vtab"
+    ]
+  }
+}

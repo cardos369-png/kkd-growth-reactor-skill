@@ -1,0 +1,3047 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GROWTH REACTOR · 增长反应堆与12大师策略工作台</title>
+  <style>
+    :root {
+      --background: #0b0e14;
+      --card: #131822;
+      --border: #232b3a;
+      --card-border: #1d2432;
+      --foreground: #eef2f7;
+      --muted-foreground: #8b95a7;
+      --primary: #14b884;
+      --primary-foreground: #041811;
+      --secondary: #152b25;
+      --secondary-foreground: #7ce8c2;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f43f5e;
+    }
+    html[data-theme="light"] {
+      --background: #f4f3ee;
+      --card: #ffffff;
+      --border: #ddd8cc;
+      --card-border: #e7e3d8;
+      --foreground: #171b20;
+      --muted-foreground: #5e6670;
+      --primary: #0f7656;
+      --primary-foreground: #ffffff;
+      --secondary: #e4f2ec;
+      --secondary-foreground: #0d5840;
+      --success: #15803d;
+      --warning: #c26510;
+      --error: #dc2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px 14px 72px;
+    }
+    @media (min-width: 768px) {
+      .app-wrap { padding: 22px 24px 88px; }
+    }
+
+    /* ==================== 1. TOP COMMAND BAR ==================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.22);
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .reactor-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--primary) 16%, var(--background));
+      border: 1.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .reactor-orb svg {
+      width: 21px;
+      height: 21px;
+      color: var(--primary);
+      animation: slowSpin 18s linear infinite;
+    }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 850;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 290px;
+    }
+
+    /* Segmented Main Mode Nav */
+    .seg-nav {
+      display: inline-flex;
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .seg-btn:hover { color: var(--foreground); }
+    .seg-btn[aria-selected="true"] {
+      background: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .badge-count {
+      font-size: 12px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    /* Friendly Tactile Buttons */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 35px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .pill-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .pill-btn.primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn.primary:hover:not(:disabled) {
+      opacity: 0.92;
+      color: var(--primary-foreground);
+    }
+    .pill-btn.accent-outline {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 9%, var(--card));
+    }
+
+    /* ==================== 2. SCENARIO SWITCHER & BEFORE/AFTER BAR ==================== */
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .archetype-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+    .arch-chip {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: var(--background);
+      color: var(--muted-foreground);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .arch-chip:hover { border-color: var(--primary); color: var(--foreground); }
+    .arch-chip[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--primary) 16%, var(--card));
+      border-color: var(--primary);
+      color: var(--foreground);
+      font-weight: 800;
+    }
+
+    .live-compare-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+    }
+
+    /* ==================== 3. GUIDED 4-STEP TURNAROUND COACH BAR ==================== */
+    .coach-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+    }
+    .coach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .coach-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    @media (min-width: 780px) {
+      .coach-steps { grid-template-columns: repeat(4, 1fr); }
+    }
+    .coach-card {
+      appearance: none;
+      text-align: left;
+      font: inherit;
+      background: var(--background);
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .coach-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .coach-card.done {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 8%, var(--card));
+    }
+    .coach-card.next-up {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+
+    /* ==================== 4. REACTOR CANVAS & INTERACTIVE VALVES ==================== */
+    .reactor-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .reactor-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .canvas-box {
+      width: 100%;
+      height: 238px;
+      border-radius: 14px;
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+    }
+    #reactorCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 8px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .valve-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 780px) {
+      .valve-tabs { grid-template-columns: repeat(5, 1fr); }
+    }
+    .valve-btn {
+      appearance: none;
+      text-align: left;
+      font: inherit;
+      background: var(--background);
+      border: 1.5px solid var(--card-border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .valve-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .valve-btn[aria-selected="true"] {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 11%, var(--card));
+      box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.25);
+    }
+    .valve-btn.is-bottleneck {
+      border-color: var(--warning);
+    }
+    .valve-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 700;
+    }
+    .valve-val {
+      font-size: 15.5px;
+      font-weight: 850;
+      margin-top: 3px;
+      color: var(--foreground);
+    }
+    .valve-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==================== 5. STUDIO 2-COLUMN CONTROL & TELEMETRY ==================== */
+    .studio-deck {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .studio-deck { grid-template-columns: 5fr 7fr; }
+    }
+    .bento-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Friendly Faders with Baseline Pin & Stepper Buttons */
+    .fader-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .fader-card {
+      background: var(--background);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .fader-card.focused {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 7%, var(--background));
+    }
+    .fader-card.bottleneck-glow {
+      border-color: var(--warning);
+    }
+    .fader-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .fader-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-limit {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--warning) 20%, var(--card));
+      color: var(--warning);
+    }
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-mini-btn {
+      appearance: none;
+      width: 24px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.12s;
+    }
+    .step-mini-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .fader-input {
+      width: 74px;
+      height: 26px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .fader-input:focus { outline: none; border-color: var(--primary); }
+
+    .slider-track-wrap {
+      position: relative;
+      padding: 4px 0 2px;
+    }
+    .base-tick {
+      position: absolute;
+      top: 2px;
+      width: 2px;
+      height: 14px;
+      background: var(--muted-foreground);
+      opacity: 0.65;
+      pointer-events: none;
+      border-radius: 2px;
+    }
+    input[type="range"].synth-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--card-border);
+      outline: none;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+    }
+    input[type="range"].synth-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid var(--card);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.32);
+      transition: transform 0.12s;
+    }
+    input[type="range"].synth-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .fader-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+
+    /* Active Valve Microscope Inspector */
+    .valve-inspector {
+      border-radius: 16px;
+      padding: 15px 17px;
+      border: 1.5px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 7%, var(--card));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .valve-inspector.is-warn {
+      border-color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 8%, var(--card));
+    }
+    .bench-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+      position: relative;
+    }
+    .bench-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Human-Friendly Telemetry Cards */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+    @media (min-width: 620px) {
+      .telemetry-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .tele-box {
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tele-label {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 700;
+    }
+    .tele-val {
+      font-size: 21px;
+      font-weight: 850;
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .tele-explain {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.4;
+      padding-top: 5px;
+      border-top: 1px dashed var(--card-border);
+    }
+
+    /* ==================== 6. VIEW 2: 12 MASTER COUNCIL ==================== */
+    .compass-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 768px) {
+      .compass-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .axis-card {
+      background: var(--background);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .axis-poles {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 750;
+      margin-bottom: 6px;
+    }
+    .axis-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      position: relative;
+      margin: 8px 0;
+    }
+    .axis-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2.5px solid var(--card);
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--primary);
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .master-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (min-width: 680px) {
+      .master-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1040px) {
+      .master-cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tactical-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 13px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tactical-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.28);
+    }
+    .tactical-card.equipped {
+      border-color: var(--success);
+      background: color-mix(in srgb, var(--success) 7%, var(--card));
+    }
+    .tactical-card.priority-pick {
+      border-color: var(--warning);
+    }
+    .crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--primary) 16%, var(--background));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      flex-shrink: 0;
+    }
+
+    /* ==================== 7. VIEW 3: SPARK COMBINATOR ==================== */
+    .alchemy-machine {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .reel-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    @media (min-width: 820px) {
+      .reel-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .reel-slot {
+      background: var(--background);
+      border: 1.5px solid var(--card-border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .reel-slot.spinning {
+      border-color: var(--primary);
+      transform: scale(0.985);
+    }
+    .spark-result-card {
+      background: color-mix(in srgb, var(--primary) 7%, var(--card));
+      border: 1.5px solid var(--primary);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .hook-quote {
+      background: var(--background);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 0 12px 12px 0;
+      padding: 13px 16px;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+
+    /* ==================== 8. MODALS / DRAWERS ==================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .inp-clean {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--card-border);
+      background: var(--background);
+      color: var(--foreground);
+      font: inherit;
+      font-size: 13.5px;
+    }
+    .inp-clean:focus { outline: none; border-color: var(--primary); }
+
+    .mod-chip {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: var(--background);
+      color: var(--foreground);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .mod-chip:hover { border-color: var(--primary); }
+    .mod-chip[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--success) 16%, var(--card));
+      border-color: var(--success);
+      font-weight: 750;
+    }
+
+    .toast-pop {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--card);
+      border: 1.5px solid var(--primary);
+      color: var(--foreground);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 750;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+      max-width: 380px;
+    }
+
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+
+    <!-- ==================== 1. STUDIO TOP COMMAND BAR ==================== -->
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="reactor-orb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)" />
+            <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(150 12 12)" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">
+            <span>GROWTH REACTOR</span>
+            <span class="mono" style="font-size:12px;font-weight:800;color:var(--primary)">v4</span>
+          </div>
+          <div id="topProjectLabel" class="brand-sub">当前诊断：ClipFlow AI 脚本工作台</div>
+        </div>
+      </div>
+
+      <nav class="seg-nav" role="tablist" aria-label="三大核心工作台">
+        <button type="button" class="seg-btn" data-view="reactor" aria-selected="true">
+          <span>⚡ 1. 反应堆总控台</span>
+        </button>
+        <button type="button" class="seg-btn" data-view="council" aria-selected="false">
+          <span>🧠 2. 12大师会诊桌</span>
+          <span id="activeCardsCount" class="badge-count mono">0</span>
+        </button>
+        <button type="button" class="seg-btn" data-view="sparks" aria-selected="false">
+          <span>🎲 3. 破局灵感碰撞器</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="btnOpenProfile" class="pill-btn accent-outline">
+          <span>✏️ 录入我的生意 (30秒)</span>
+        </button>
+        <button type="button" id="btnOpenBlueprint" class="pill-btn primary">
+          <span>📋 导出作战蓝图</span>
+          <span id="pinnedCount" class="mono">(3)</span>
+        </button>
+        <button type="button" id="btnSoundToggle" class="pill-btn" title="开关合成器触感音效">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button type="button" id="btnThemeSwitch" class="pill-btn" title="切换暗黑/明亮工作台">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. SCENARIO BAR & BEFORE/AFTER LIVE PILL ==================== -->
+    <div class="scenario-bar">
+      <div style="display:flex;align-items:center;gap:8px;overflow-x:auto;max-width:100%">
+        <span style="font-size:12px;font-weight:800;color:var(--muted-foreground);white-space:nowrap">预设案例：</span>
+        <div class="archetype-pills" id="presetBar"></div>
+      </div>
+
+      <div class="live-compare-pill mono" id="beforeAfterStrip">
+        <!-- Populated dynamically: 现状 -¥454 ➔ 推演 +¥210 -->
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- STUDIO VIEW 1: LIVE PARTICLE REACTOR & GUIDED TURNAROUND           -->
+    <!-- ================================================================== -->
+    <main id="view-reactor">
+
+      <!-- Friendly 4-Step Interactive Turnaround Walkthrough (Collapsible) -->
+      <section id="coachSection" class="coach-strip">
+        <div class="coach-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:850;color:var(--primary)">🧭 四刀通关实操向导</span>
+            <span style="font-size:12px;color:var(--muted-foreground)">（新手顺着点一遍，直观体验如何不加一分广告费把亏损盘调成印钞飞轮）</span>
+          </div>
+          <button type="button" id="btnToggleCoach" class="pill-btn" style="min-height:28px;padding:3px 9px;font-size:12px">收起向导</button>
+        </div>
+        <div id="coachStepsGrid" class="coach-steps"></div>
+      </section>
+
+      <!-- Live Particle Reactor Stage -->
+      <section class="reactor-stage">
+        <div class="reactor-header">
+          <div>
+            <div style="font-size:15px;font-weight:850;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>🔬 实时商业粒子流画布（点击任意阀门查看病因与处方）</span>
+              <span id="stagePillTag" class="tag-limit" style="background:color-mix(in srgb,var(--primary) 15%,var(--card));color:var(--primary)">LV.2</span>
+              <span id="bottleneckCallTag" class="tag-limit">⚠ 头号限流阀：--</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button type="button" id="btnShowCoachAgain" class="pill-btn is-hidden" style="min-height:32px">🧭 展开四刀向导</button>
+            <button type="button" id="btnUndoSim" class="pill-btn" style="min-height:32px" disabled title="退回上一次参数修改">
+              ↶ 撤销一步
+            </button>
+            <button type="button" id="btnResetBaseline" class="pill-btn" style="min-height:32px">
+              ↺ 还原初始现状
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-box" id="canvasContainer">
+          <canvas id="reactorCanvas"></canvas>
+        </div>
+
+        <div class="canvas-legend">
+          <span><i class="legend-dot" style="background:var(--primary)"></i>正向访客与潜客流</span>
+          <span><i class="legend-dot" style="background:var(--error)"></i>未留资/未成交坠落流失</span>
+          <span><i class="legend-dot" style="background:var(--success)"></i><strong>顶部「绿弧线」：老客免费带新客回流 (零获客成本!)</strong></span>
+          <span style="margin-left:auto">💡 提示：直接点击下方 5 个阀门卡片即可切换显微诊断</span>
+        </div>
+
+        <!-- 5 Clickable Valve Cards -->
+        <div id="valveTabsGrid" class="valve-tabs"></div>
+      </section>
+
+      <!-- 2-Column Studio Deck -->
+      <div class="studio-deck">
+
+        <!-- Left Column: Friendly Faders with Baseline Tick + Stepper Buttons -->
+        <section class="bento-card">
+          <div class="card-kicker">
+            <span>🎛️ 阀门精密调参台（竖线刻度 = 初始现状基准）</span>
+            <span class="mono" style="color:var(--primary)">芯片与手动可叠加</span>
+          </div>
+
+          <div id="fadersContainer" class="fader-list"></div>
+        </section>
+
+        <!-- Right Column: Contextual Valve Microscope + Human-Friendly Telemetry + 12M Curve -->
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+          <!-- Active Valve Microscope Inspector (Updates dynamically when clicking ANY valve!) -->
+          <section id="valveInspectorBox" class="valve-inspector"></section>
+
+          <!-- 4 Human-Friendly Telemetry KPIs -->
+          <section class="telemetry-grid" id="telemetryCards"></section>
+
+          <!-- 12-Month Flywheel Compounding Chart -->
+          <section class="bento-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div class="card-kicker">
+                <span>📈 12 个月净利复利推演曲线（鼠标滑过月份查明细）</span>
+                <span class="mono" style="color:var(--success)">虚线=现状 ｜ 实线=调优后</span>
+              </div>
+              <div id="monthHoverReadout" style="font-size:12.5px;margin-bottom:8px;color:var(--muted-foreground)">
+                将鼠标移到下方曲线圆点上，逐月对比「维持现状」与「装入大师芯片+点亮绿弧线」后的净利与免费自来客占比
+              </div>
+            </div>
+
+            <div id="chartContainer" style="width:100%;overflow-x:auto"></div>
+
+            <div id="yearTotalFooter" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--card-border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px" class="mono"></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- STUDIO VIEW 2: 12-MASTER CONSILIUM & TACTICAL CARD TABLE           -->
+    <!-- ================================================================== -->
+    <main id="view-council" class="is-hidden">
+
+      <!-- Strategic Tension Compass -->
+      <section class="bento-card" style="margin-bottom:16px">
+        <div class="card-kicker">
+          <span>⚖️ 大师吵架傻瓜裁决尺 · 三座战略流派天平（根据你的单双边体质与现金跑道自动校准）</span>
+          <span id="councilStageTag" class="mono" style="color:var(--primary)">--</span>
+        </div>
+        <div id="councilVerdictHeadline" style="font-size:17px;font-weight:850;margin-bottom:4px">--</div>
+        <div id="councilVerdictSub" style="font-size:13px;color:var(--muted-foreground)">--</div>
+
+        <div id="tensionCompassGrid" class="compass-grid"></div>
+      </section>
+
+      <!-- Human-Language Symptom Filter Bar -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px">
+        <div class="archetype-pills" id="masterFilterPills">
+          <button type="button" class="arch-chip" data-mfilter="recommended" aria-pressed="true">🔥 本关急诊必选 (4张)</button>
+          <button type="button" class="arch-chip" data-mfilter="all" aria-pressed="false">🏛️ 全部 12 位大师</button>
+          <button type="button" class="arch-chip" data-mfilter="v_capture" aria-pressed="false">🧲 解决：过路不加私域</button>
+          <button type="button" class="arch-chip" data-mfilter="v_conv" aria-pressed="false">💎 解决：白嫖不掏钱/客单低</button>
+          <button type="button" class="arch-chip" data-mfilter="v_loop" aria-pressed="false">🚀 解决：没流量/没老带新</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted-foreground)">
+          每张卡右下角已实时算出<strong>「装入后预计每月多赚多少」</strong>，点击即可叠加生效！
+        </div>
+      </div>
+
+      <!-- Collectible Tactical Master Cards -->
+      <section id="masterCardsDeck" class="master-cards-grid"></section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- STUDIO VIEW 3: SPARK COMBINATOR (ALCHEMY ENGINE)                   -->
+    <!-- ================================================================== -->
+    <main id="view-sparks" class="is-hidden">
+
+      <section class="alchemy-machine">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <div class="card-kicker" style="margin-bottom:4px">
+              <span>🎲 TACTICAL ALCHEMY · 零废话反常识破局灵感合成器</span>
+            </div>
+            <h2 style="font-size:18.5px;font-weight:850;margin:0">把「你的业务」与「12大师野路子」碰撞，直接抄现成钩子话术</h2>
+            <p style="font-size:13px;color:var(--muted-foreground);margin:4px 0 0">
+              每套剧本均附带<strong>一键可复制的私信/标题话术</strong>与<strong>48小时零代码验证法</strong>。
+            </p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <select id="sparkZoneSelect" class="inp-clean" style="width:auto;font-weight:750;font-size:12.5px">
+              <option value="all">🎯 全部战区 (8套)</option>
+              <option value="cold">🥶 零预算破冷启动</option>
+              <option value="magnet">🧲 高诱惑抓私域诱饵</option>
+              <option value="close">💎 临门一脚逼单与顺手买</option>
+              <option value="loop">🛞 绿弧线老带新裂变</option>
+            </select>
+            <button type="button" id="btnPrevSpark" class="pill-btn" title="上一条剧本">◀</button>
+            <button type="button" id="btnSpinSpark" class="pill-btn primary" style="padding:8px 16px;font-size:13px">
+              <span>🎲 摇下一条破局剧本</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Alchemy Reels -->
+        <div class="reel-grid" id="alchemyReels"></div>
+
+        <!-- Synthesized Actionable Playbook Card -->
+        <div id="sparkOutputCard" class="spark-result-card"></div>
+      </section>
+
+      <!-- All Sparks in Current Zone Quick Picker -->
+      <section class="bento-card">
+        <div class="card-kicker">
+          <span>📚 灵感库速览（点击任意卡片直接展开话术）</span>
+          <span id="sparkPoolCounter" class="mono">--</span>
+        </div>
+        <div id="sparkMiniGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:10px"></div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ==================== DRAWER 1: 30-SECOND FRIENDLY BUSINESS INTAKE WIZARD ==================== -->
+  <div id="profileDrawer" class="drawer-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="录入我的生意">
+    <div class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--card-border);padding-bottom:12px">
+        <div>
+          <div style="font-size:16.5px;font-weight:850">✏️ 30 秒录入我的真实生意</div>
+          <div style="font-size:12px;color:var(--muted-foreground)">填完你的现状基准，反应堆会自动找出你的头号限流阀（会自动保存在本地）</div>
+        </div>
+        <button type="button" id="btnCloseProfile" class="pill-btn">✕ 关闭</button>
+      </div>
+
+      <!-- Part A: Positioning -->
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div style="font-size:12px;font-weight:850;color:var(--primary);text-transform:uppercase">第一步 · 你的产品卖给谁？</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">项目 / 产品简称</label>
+            <input id="inpBizName" type="text" class="inp-clean" placeholder="例：极简AI简历助手" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">所属商业赛道</label>
+            <select id="selModel" class="inp-clean">
+              <option value="saas">⚡ AI 工具 / SaaS</option>
+              <option value="course">🎓 知识IP / 训练营 / 咨询</option>
+              <option value="ecom">🍵 新消费 / 电商 / 实体</option>
+              <option value="platform">🌐 双边平台 / 垂直社区</option>
+              <option value="b2b">🏢 B2B 高客单企服</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">目标客户群（卖给哪类人？）</label>
+          <input id="inpAudience" type="text" class="inp-clean" placeholder="例：没时间写文案的个体老板与博主" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">核心结果（帮他省什么麻烦/拿到什么结果？）</label>
+          <input id="inpOutcome" type="text" class="inp-clean" placeholder="例：输入1个选题3分钟生成高完播口播稿" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">只有1个用户自己能用吗？</label>
+            <select id="selNetType" class="inp-clean">
+              <option value="single">🛠️ 能用 (单边工具/产品)</option>
+              <option value="bilateral">🌐 不能，需多人互动 (双边)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">现金跑道与留存体感</label>
+            <select id="selRunwayPmf" class="inp-clean">
+              <option value="short_sticky">🔥 产品有人爱，需当月回血</option>
+              <option value="short_leaky">🪣 留存还不稳 / 刚起步冷启动</option>
+              <option value="long_mature">🏦 现金≥6个月，想破圈扩规模</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Part B: Current Baseline Numbers (Crucial Fix!) -->
+        <div style="margin-top:6px;padding-top:12px;border-top:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span style="font-size:12px;font-weight:850;color:var(--primary);text-transform:uppercase">第二步 · 你目前的每月大概现状数字</span>
+          <button type="button" id="btnFillIndustryAvg" class="pill-btn" style="min-height:26px;padding:2px 9px;font-size:12px">
+            🪄 没概念？填入该赛道常见初创值
+          </button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">每月大约多少人看到/访问？</label>
+            <input id="inpBaseTraffic" type="number" min="50" step="100" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">每100访客几人加微/注册 (%)</label>
+            <input id="inpBaseCapture" type="number" min="0.1" max="90" step="0.5" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">每100潜客几人买首单 (%)</label>
+            <input id="inpBaseConv" type="number" min="0.1" max="90" step="0.5" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">首单平均客单价 (元)</label>
+            <input id="inpBaseAov" type="number" min="1" step="10" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">复购升单总倍数 (1.0=无复购)</label>
+            <input id="inpBaseMult" type="number" min="1.0" max="10" step="0.05" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">每月推广/买量总花费 (元)</label>
+            <input id="inpBaseSpend" type="number" min="0" step="200" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">毛利率 (%)</label>
+            <input id="inpMarginPct" type="number" min="5" max="99" class="inp-clean mono" />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">老客带新系数 K (0.05=每20客带1人)</label>
+            <input id="inpBaseLoopK" type="number" min="0" max="0.65" step="0.02" class="inp-clean mono" />
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">🎒 点亮你手头已有的资源筹码：</label>
+          <div id="drawerResources" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--card-border)">
+        <button type="button" id="btnApplyProfile" class="pill-btn primary" style="width:100%;justify-content:center;padding:11px;font-size:14px">
+          ⚡ 生成我的专属增长反应堆
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER 2: ACTION BLUEPRINT & EXPORT ==================== -->
+  <div id="blueprintDrawer" class="drawer-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="通关作战蓝图">
+    <div class="drawer-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--card-border);padding-bottom:12px">
+        <div>
+          <div style="font-size:16.5px;font-weight:850">📋 你的增长通关作战蓝图</div>
+          <div style="font-size:12px;color:var(--muted-foreground)">汇总反应堆推演账本、已启用大师芯片与钉选的48h实验</div>
+        </div>
+        <button type="button" id="btnCloseBlueprint" class="pill-btn">✕ 关闭</button>
+      </div>
+
+      <div id="blueprintBody" style="display:flex;flex-direction:column;gap:12px;font-size:13px"></div>
+
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--card-border);display:flex;gap:8px">
+        <button type="button" id="btnCopyBlueprintMd" class="pill-btn primary" style="flex:1;justify-content:center;padding:11px;font-size:13.5px">
+          📄 一键复制完整 Markdown 作战书
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast-pop is-hidden"></div>
+
+  <script>
+    (function () {
+      // ==================== 0. SYNTHESIZED TACTILE SOUND & TOAST ====================
+      let soundOn = true;
+      let audioCtx = null;
+      function playClick(type) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === "equip") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(500, now);
+            osc.frequency.exponentialRampToValueAtTime(900, now + 0.085);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now); osc.stop(now + 0.11);
+          } else if (type === "spin") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.exponentialRampToValueAtTime(740, now + 0.13);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now); osc.stop(now + 0.15);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(430, now);
+            gain.gain.setValueAtTime(0.03, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            osc.start(now); osc.stop(now + 0.04);
+          }
+        } catch (_) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.remove("is-hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("is-hidden"), 2700);
+      }
+
+      // ==================== 1. SCENARIOS & BENCHMARKS ====================
+      const HAND_RESOURCES = [
+        { id: "ip", label: "🎙️ 创始人能出镜/写干货" },
+        { id: "seeds", label: "👥 已有30+可聊老客" },
+        { id: "list", label: "📱 1000+私域老名单" },
+        { id: "partners", label: "🤝 互补同行/群主资源" },
+        { id: "fastdev", label: "⚡ 一周能改页/出小工具" }
+      ];
+
+      const SCENARIOS = [
+        {
+          id: "ai_saas", pill: "🤖 AI 工具 SaaS",
+          name: "ClipFlow AI 脚本工作台",
+          audience: "没时间写文案的个体老板与知识博主",
+          outcome: "输入1个选题3分钟生成高完播口播稿与分镜",
+          model: "saas", netType: "single", pmf: "sticky", runway: "short", margin: 82,
+          res: ["ip", "seeds", "fastdev"],
+          // Calibrated to match -¥454 baseline -> +¥210 Step1 -> +¥3,400 Step2 -> +¥6,800 Step3!
+          base: { traffic: 6000, capture: 5.0, conv: 4.0, aov: 99, mult: 1.10, loopK: 0.05, spend: 1561, brand: 25 }
+        },
+        {
+          id: "opc_ip", pill: "🎓 知识一人公司",
+          name: "AI 自动化获客实战营",
+          audience: "想靠AI放大产能的独立顾问与小微主理人",
+          outcome: "14天搭好内容引流+私域自动追销闭环",
+          model: "course", netType: "single", pmf: "sticky", runway: "short", margin: 88,
+          res: ["ip", "list", "partners"],
+          base: { traffic: 8500, capture: 4.2, conv: 3.5, aov: 299, mult: 1.08, loopK: 0.08, spend: 2400, brand: 30 }
+        },
+        {
+          id: "new_ecom", pill: "🍵 新消费品牌",
+          name: "山野醒神 · 零糖草本冷萃饮",
+          audience: "下午三点开会犯困又怕奶茶发胖的写字楼白领",
+          outcome: "3秒冷水即溶提神且零卡无负担",
+          model: "ecom", netType: "single", pmf: "mature", runway: "long", margin: 58,
+          res: ["seeds", "partners"],
+          base: { traffic: 38000, capture: 7.5, conv: 6.5, aov: 79, mult: 1.35, loopK: 0.10, spend: 46000, brand: 12 }
+        },
+        {
+          id: "bi_comm", pill: "🌐 双边撮合社区",
+          name: "IndieMatch 开发者×增长搭档社",
+          audience: "懂写代码不会卖产品的独立开发者与增长运营",
+          outcome: "48小时匹配经过验证的联创商业搭档",
+          model: "platform", netType: "bilateral", pmf: "untested", runway: "short", margin: 85,
+          res: ["ip", "fastdev"],
+          base: { traffic: 2400, capture: 6.0, conv: 2.2, aov: 129, mult: 1.0, loopK: 0.12, spend: 600, brand: 25 }
+        },
+        {
+          id: "b2b_srv", pill: "🏢 B2B 高客单企服",
+          name: "智单云 · 制造工厂出海询盘系统",
+          audience: "年产值3000万以上想拿海外直客的传统工厂老板",
+          outcome: "60天跑通海外独立站精准询盘与AI跟进",
+          model: "b2b", netType: "single", pmf: "sticky", runway: "long", margin: 65,
+          res: ["seeds", "list", "partners"],
+          base: { traffic: 1200, capture: 3.2, conv: 4.0, aov: 19800, mult: 1.2, loopK: 0.06, spend: 12000, brand: 20 }
+        }
+      ];
+
+      const BENCHMARKS = {
+        saas:     { traffic: 5000, capture: 9.0, conv: 6.0, aov: 129, mult: 1.85, loopK: 0.25, spend: 1500, margin: 82 },
+        course:   { traffic: 6000, capture: 8.0, conv: 5.5, aov: 299, mult: 1.90, loopK: 0.28, spend: 1500, margin: 88 },
+        ecom:     { traffic: 20000, capture: 11.0, conv: 8.5, aov: 89, mult: 1.75, loopK: 0.22, spend: 18000, margin: 58 },
+        platform: { traffic: 3000, capture: 10.0, conv: 5.5, aov: 99, mult: 1.60, loopK: 0.38, spend: 800, margin: 85 },
+        b2b:      { traffic: 1500, capture: 5.0, conv: 6.5, aov: 15000, mult: 1.55, loopK: 0.20, spend: 10000, margin: 65 }
+      };
+
+      // ==================== 2. NON-DESTRUCTIVE MASTER CHIPS (MULTIPLIERS/DELTAS) ====================
+      // Chips now apply cleanly ON TOP of manual adjustments without wiping user edits!
+      const MASTERS = [
+        {
+          id: "dib", crest: "1P", filterTag: "v_capture", valve: "capture",
+          name: "艾伦·迪普", book: "《一页纸营销计划》",
+          buffLabel: "狩猎改农耕诱饵 (进池率 ×1.42 · 绿弧线 +0.06)",
+          delta: { captureMult: 1.42, loopKAdd: 0.06 },
+          askFn: (st) => `进池率目前 ${st.sim.capture}%——你是不是第一次见面就冲 97% 还在观望的路人硬甩 ¥${st.sim.aov} 收款码逼人结婚？`,
+          playFn: () => `花2小时做一份《10分钟避坑自查清单/速算表》当免费诱饵先抓私域（注意：须让用户180秒内爽到第一下，严禁发50页吃灰PDF）。`
+        },
+        {
+          id: "hormozi", crest: "100M", filterTag: "v_conv", valve: "conv",
+          name: "Alex Hormozi", book: "《$100M Offers & Leads》",
+          buffLabel: "价值等式砍分母 (成交率 ×1.35 · 客单 +15%)",
+          delta: { convMult: 1.35, aovMult: 1.15 },
+          askFn: (st, m) => `当前生死比 ${m.ratioText}！菜鸟只会吹“学完月入十万”，你怎么把客户等待见效的时间和动手精力砍到接近 0？`,
+          playFn: () => `免费公开全部原理秘密，收费卖“填3个词15分钟出成品的傻瓜模板包”，配“14天不值秒退全款且赠品白送”的超越零风险承诺。`
+        },
+        {
+          id: "brunson", crest: "RF", filterTag: "v_conv", valve: "aov",
+          name: "罗素·布兰森", book: "罗素·拉塞尔/布兰森三部曲",
+          buffLabel: "黄金3秒顺手买自清偿 (首单客单价 +30%)",
+          delta: { aovMult: 1.30 },
+          askFn: (st, m) => `首单自清偿回本率 ${m.sloText}！客户掏手机准备付款最不设防的那 3 秒，按钮上方加了勾选顺手买（Order Bump）吗？`,
+          playFn: (st) => `在付款按钮上方加勾选框：“[√] 顺手 +¥${Math.max(19, Math.round(st.sim.aov * 0.3))} 带走 50 套现成爆款案例源码库”，冲刺首单当天100%赚回广告费！`
+        },
+        {
+          id: "kennedy", crest: "DK", filterTag: "v_conv", valve: "aov",
+          name: "丹·肯尼迪", book: "丹·肯尼迪直接反应书系",
+          buffLabel: "7封破防自曝追销信 (复购升单倍数 +0.38x)",
+          delta: { multAdd: 0.38 },
+          askFn: (st, m) => `每月进池没买的 ${Math.max(0, Math.round(m.leads - m.paidBuyers))} 个潜客是不是放凉了？80% 成交都在第 5~12 次跟进之后！`,
+          playFn: () => `写好 7 封自动追销信：开头主动坦白 1 个真实小缺点卸掉防备 → 同类人逆袭实证 → FAQ 破借口 → 涨价/关门倒计时。`
+        },
+        {
+          id: "abraham", crest: "JA", filterTag: "v_loop", valve: "reach",
+          name: "杰·亚伯拉罕", book: "杰·亚伯拉罕增量营销书系",
+          buffLabel: "宿主70%让利劫流 (零广告费流量+35% · 成交×1.12)",
+          delta: { trafficMult: 1.35, convMult: 1.12 },
+          askFn: (st) => `谁早就花几年攒齐了大批「${st.audience}」却完全不和你竞争？你敢把首单 70% 利润直接分给他换一次强背书专场吗？`,
+          playFn: () => `找 2~3 家上下游互补群主/博主，把产品包装成他的宠粉内部特权，首单70%分他做经费，你零广告费白拿精准付费老客！`
+        },
+        {
+          id: "probst", crest: "AS", filterTag: "v_loop", valve: "loopK",
+          name: "Probst × 迪普", book: "《Assemblage》身份调配",
+          buffLabel: "通关战报勋章激活绿弧线 (飞轮K +0.14)",
+          delta: { loopKAdd: 0.14 },
+          askFn: (st) => `客户第一次用出成果时，你是只弹一句冷冰冰的“保存成功”，还是给了他一张忍不住发朋友圈炫耀的身份名片？`,
+          playFn: () => `在用户首次拿到成果那 1 秒弹出高颜值《效率击败94%同行战报卡 + 赠友免单特权》，强力点亮顶部「绿弧线」老带新！`
+        },
+        {
+          id: "ellis", crest: "HG", filterTag: "v_capture", valve: "capture",
+          name: "肖恩·埃利斯", book: "《Hacking Growth》",
+          buffLabel: "180秒啊哈前置+ICE周实验 (进池×1.18 · 复购+0.15x)",
+          delta: { captureMult: 1.18, multAdd: 0.15 },
+          askFn: () => `留存满30天的铁粉第一天做过、而流失路人没做的动作是什么？新客进门前 180 秒能亲手撞上这一下吗？`,
+          playFn: (st) => `砍掉注册后一切多余表单，强推新客 3 分钟内拿到首份「${st.outcome}」成果；每周固定跑 2 个高 ICE 微实验。`
+        },
+        {
+          id: "christensen", crest: "JT", filterTag: "v_conv", valve: "conv",
+          name: "克里斯坦森", book: "《Competing Against Luck》",
+          buffLabel: "暴打免费土办法+零迁移焦虑 (成交率 ×1.22)",
+          delta: { convMult: 1.22 },
+          askFn: (st) => `没买你之前，${st.audience}正在用什么免费土办法（Excel/人工硬扛）凑合？拦住他的是不是怕迁移上手太麻烦？`,
+          playFn: () => `首屏别跟同行比参数！直接算清“继续用免费土办法硬扛”每月暗亏多少时间钱，并给一键导入模板拆掉迁移焦虑。`
+        },
+        {
+          id: "chen", crest: "CS", filterTag: "v_loop", valve: "loopK",
+          name: "安德鲁·陈", book: "《The Cold Start Problem》",
+          buffLabel: "单机工具切入+百人原子高密度 (绿弧线K +0.16)",
+          delta: { loopKAdd: 0.16 },
+          askFn: () => `产品只有1个人用有价值吗？没价值的话把几千人撒在全国必死无疑，你的第一个百人最小原子网络在哪？`,
+          playFn: () => `拆一个免登录“30秒在线自测小工具”切入留人，团队手工一对一跪舔前 15 位贡献 90% 价值的难边核心供给大神。`
+        },
+        {
+          id: "sharp", crest: "HB", filterTag: "v_loop", valve: "reach",
+          name: "拜伦·夏普", book: "《How Brands Grow》",
+          buffLabel: "5大新CEP场景词抓轻买家 (顶层触达 +28%)",
+          delta: { trafficMult: 1.28 },
+          askFn: (st) => `遮住Logo用户还认得出你吗？除了主打卖点，${st.audience}还有哪 5 个狼狈时刻会突然想起找这类方案？`,
+          playFn: () => `别只在小私域薅老客！按“何时/何地/何种心情”铺设 5 个细分品类入口词（CEP）抓轻买家，全年锁死 2 个独特视觉锤。`
+        },
+        {
+          id: "binet", crest: "LS", filterTag: "v_loop", valve: "loopK",
+          name: "Binet & Field", book: "《The Long and the Short of It》",
+          buffLabel: "增配绝不打折+60:40心智储蓄 (抗衰减复利)",
+          delta: { brandSet: 45, loopKAdd: 0.06 },
+          askFn: () => `你是不是一没单就打五折促转化，把老客全训成了“不打折绝不买的等促党”？`,
+          playFn: () => `死守红线：增配赠品，绝不直接降价！现金充裕后按 60:40 配比长线干货/情感内容，在垂直窄圈做到局部声量霸屏 (ESOV>0)。`
+        },
+        {
+          id: "burgess", crest: "NM", filterTag: "v_capture", valve: "reach",
+          name: "Burgess 夫妇", book: "《The New Marketing》",
+          buffLabel: "创始人活人代言+避坑词截胡 (流量+18% 进池×1.14)",
+          delta: { trafficMult: 1.18, captureMult: 1.14 },
+          askFn: (st) => `客户掏钱前去搜“${st.name} 靠谱吗/怎么选”时能看到你的真诚横评吗？还在发没人看的官方蓝V通稿？`,
+          playFn: () => `启动 Inside-Out 创始人与一线团队真人第一人称发声（公开帮客户踩坑复盘），主动写《本品类选型避坑实话》截胡比价客。`
+        }
+      ];
+
+      // ==================== 3. SPARK COMBINATOR PLAYBOOKS ====================
+      const SPARK_RECIPES = [
+        {
+          id: "sp1", zone: "cold", masterId: "abraham", lens: "杰·亚伯拉罕 · 宿主70%让利寄生法",
+          title: "零广告费劫流：把首单 70% 利润直接分给上下游群主换专场",
+          twist: "与其把钱交给广告平台竞价亏本，不如把整个前端破冰品变成互补群主用来“宠粉长脸”的内部特权福利！",
+          hookFn: (st) => `发给互补群主私信：“X老师，我专门为咱们【${st.audience}】做了一套能【${st.outcome}】的速成工具包（对外正价¥${st.sim.aov}）。我想给咱们群老铁开20个内部特权名额当您的宠粉福利，而且首单成交金额 70% 直接分给您做社群经费，您看这周五发个群福利合适吗？”`,
+          step48h: "今晚列出 15 个客群重合但不竞争的垂直群主/播客/号主，发去上述提案，只要谈成 2 家就能零广告费白拿首批精准付费客。",
+          metric: "宿主合作回复率 ≥ 20% & 专场当天进池人数"
+        },
+        {
+          id: "sp2", zone: "magnet", masterId: "hormozi", lens: "霍莫齐 · 免费送全部秘密卖执行拐杖",
+          title: "反向泄密诱饵：把压箱底 SOP 100% 免费摊开，只卖省时间的现成模板",
+          twist: "越藏着掖着用户越防备；当你把别人卖999元的完整原理免费摊开，读者会惊叹“免费都这么狠”，然后乖乖为省时间买你的傻瓜模板！",
+          hookFn: (st) => `爆款图文/口播开头：“别再花几千块学怎么【${st.outcome}】了！我踩坑300小时总结的内部全流程SOP今天一字不删全公开（文末可直接领我配好的3分钟填空即用模板包）”`,
+          step48h: "挑出你最硬核的 1 套方法免费发长文/实操视频，仅把“180秒就能跑出结果的现成模板包”设为加私域诱饵。",
+          metric: "内容收藏转发比 & 私域诱饵认领进池率 ≥ 8%"
+        },
+        {
+          id: "sp3", zone: "close", masterId: "kennedy", lens: "丹·肯尼迪 · 破防自曝劝退法",
+          title: "丑话说前头：在购买页首屏主动劝退 2 类人并坦白 1 个小缺点",
+          twist: "买家对“完美神药”早已免疫。主动坦白一个无伤大雅的小局限，能在一秒内击穿消费者的防骗铠甲！",
+          hookFn: (st) => `落地页置顶破防话术：“掏钱前请先看丑话：① 我们界面走极客实用风，没做花哨动画；② 如果你指望买回去连10分钟都不花就躺赢，请千万别买！但如果你是真想在今天下班前搞定【${st.outcome}】的实干派，试用14天觉得不值秒退全款，连赠品也白送你留念！”`,
+          step48h: "在购买页或成交朋友圈置顶加上这段“自曝小缺点 + 超越零风险承诺”，对比测试未来7天的咨询成交率。",
+          metric: "犹豫潜客下单转化率提升幅度"
+        },
+        {
+          id: "sp4", zone: "close", masterId: "brunson", lens: "罗素·布兰森 · 扫码黄金3秒顺手买 (Order Bump)",
+          title: "不加一分流量费，在付款按钮上方加一行勾选框实现首单当天回本",
+          twist: "客户决定掏钱包扫码的那 3 秒钟防备心最低！此时顺手递一个高互补“省时源码包”，通常有 25%~35% 的人直接勾上！",
+          hookFn: (st) => `收银台付款按钮上方黄框：“[√] 顺手勾选特惠 (+¥${Math.max(19, Math.round(st.sim.aov * 0.3))})：一并打包 91% 老客都会配齐的《50套拿来即抄高转化私藏案例源码库》（仅限本次结账顺手加购，单买需¥199）”`,
+          step48h: "把你手头的历史案例/检查清单/提示词打包成零边际成本加购包，挂在主商品付款按钮正上方测勾选率。",
+          metric: "顺手加购勾选率（目标 ≥25%）& 首单自清偿率 SLO%"
+        },
+        {
+          id: "sp5", zone: "close", masterId: "christensen", lens: "克里斯坦森 · 暴打免费土办法算账帖",
+          title: "别跟同行比参数！直接算清客户“继续用免费土办法硬扛”每月暗亏多少钱",
+          twist: "你真正的最大竞品不是同行，而是客户正在凑合用的 Excel、备忘录和熬夜苦力！",
+          hookFn: (st) => `首屏算账对比钩子：“很多【${st.audience}】觉得省下¥${st.sim.aov}很划算，但算过这笔账吗？你每次手工硬憋【${st.outcome}】耗掉4小时×时薪150元 = 每次暗亏¥600！用这套一键模板只要180秒，第一单就替你把半年的冤枉时间赎回来。”`,
+          step48h: "画一张『自己土办法硬扛暗亏¥600 vs 用工具3分钟搞定』的极简算账对比图放到落地页第一屏。",
+          metric: "落地页首屏停留率 & 直接下单转化率"
+        },
+        {
+          id: "sp6", zone: "cold", masterId: "chen", lens: "安德鲁·陈 · 30秒在线自测小工具木马",
+          title: "别一上来就推重产品！拆一个免注册“30秒诊断测算器”当流量木马",
+          twist: "卖重产品解释成本极高；把前10%价值拆成点开即出体检分数的趣味小工具，获客阻力直接降维10倍！",
+          hookFn: (st) => `社群/朋友圈传播钩子：“刚搓了一个免费的【${st.audience}效率漏损30秒自测器】，填3个数直接算出你卡在哪个阀门+自动开出前3步止血方案，免登录点开即测 👉”`,
+          step48h: "花半天用表单或单页网页搭一个“输入3个现状自动出诊断评级”的小测算器，测完结果页顺势引导领完整工具包。",
+          metric: "小工具完测率 ≥ 65% & 测完加私域率"
+        },
+        {
+          id: "sp7", zone: "loop", masterId: "probst", lens: "Probst × 迪普 · 交付首周“身份炫耀战报卡”",
+          title: "把干巴巴的“已完成”变成客户忍不住发朋友圈的体面身份勋章，点亮绿弧线",
+          twist: "没人爱帮商家转硬广海报，但人人都渴望顺手展示“我很专业、走在行业最前面”的体面身份！",
+          hookFn: (st) => `成果弹窗触发文案：“🎉 恭喜跑出首份【${st.outcome}】！系统已生成你的专属《效率击败94%同行实战战报卡》，顺手晒出卡片附带你的暗号，朋友可白领1次特权体验，你自动入账双倍额度！”`,
+          step48h: "设计一张去广告味、高审美的“用户成果战报卡”，在客户第一次跑出成果那 1 秒弹出并附带双赢赠友特权。",
+          metric: "老客主动晒单率 & 绿弧线飞轮系数 K"
+        },
+        {
+          id: "sp8", zone: "magnet", masterId: "burgess", lens: "Burgess × 夏普 · 截胡掏钱前最后5分钟避坑词",
+          title: "主动写出全网最老实客观的《本品类选型红黑榜》，截胡正在比价的高意向客",
+          twist: "处于混沌比价期的买家一定会搜“XX靠谱吗/怎么选”。谁敢把行业实话和选型标准摊开讲透，谁就赢走最高信任！",
+          hookFn: (st) => `搜索截胡标题：“【${st.audience}】挑选方案避坑实话：市面上4种主流做法优缺点横评（含哪类人根本没必要花钱买我们家的实话建议）”`,
+          step48h: "整理客户买前最常问的 5 个比价顾虑，由创始人第一人称写一篇坦诚选型指南铺到搜索平台，文末挂《选型打分表》诱饵。",
+          metric: "搜索长尾词自然进池人数 & 咨询成交率"
+        }
+      ];
+
+      // ==================== 4. WORKBENCH STATE & UNDO HISTORY ====================
+      const STORAGE_KEY = "kkd_growth_reactor_v4";
+
+      let state = {
+        view: "reactor",
+        coachOpen: true,
+        scenarioId: "ai_saas",
+        name: SCENARIOS[0].name,
+        audience: SCENARIOS[0].audience,
+        outcome: SCENARIOS[0].outcome,
+        model: SCENARIOS[0].model,
+        netType: SCENARIOS[0].netType,
+        pmf: SCENARIOS[0].pmf,
+        runway: SCENARIOS[0].runway,
+        margin: SCENARIOS[0].margin,
+        res: new Set(SCENARIOS[0].res),
+        base: { ...SCENARIOS[0].base },
+        manualBase: { ...SCENARIOS[0].base }, // stores user's manual slider base so chips layer cleanly!
+        sim: { ...SCENARIOS[0].base },
+        activeMasters: new Set(),
+        history: [],
+        selectedValve: "capture",
+        masterFilter: "recommended",
+        currentSparkIdx: 0,
+        pinnedSparks: new Set(["sp1", "sp3", "sp4"]),
+        hoverMonth: null
+      };
+
+      function saveToLocal() {
+        try {
+          const payload = {
+            scenarioId: state.scenarioId,
+            name: state.name, audience: state.audience, outcome: state.outcome,
+            model: state.model, netType: state.netType, pmf: state.pmf, runway: state.runway,
+            margin: state.margin, res: Array.from(state.res),
+            base: state.base, manualBase: state.manualBase,
+            activeMasters: Array.from(state.activeMasters),
+            pinnedSparks: Array.from(state.pinnedSparks)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function loadFromLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (!p || !p.base) return;
+          state.scenarioId = p.scenarioId || "ai_saas";
+          state.name = p.name || state.name;
+          state.audience = p.audience || state.audience;
+          state.outcome = p.outcome || state.outcome;
+          state.model = p.model || state.model;
+          state.netType = p.netType || state.netType;
+          state.pmf = p.pmf || state.pmf;
+          state.runway = p.runway || state.runway;
+          state.margin = p.margin || state.margin;
+          state.res = new Set(p.res || []);
+          state.base = { ...p.base };
+          state.manualBase = { ...(p.manualBase || p.base) };
+          state.activeMasters = new Set(p.activeMasters || []);
+          state.pinnedSparks = new Set(p.pinnedSparks || ["sp1", "sp3", "sp4"]);
+          recomputeSimFromManualAndChips();
+        } catch (_) {}
+      }
+
+      function pushHistory() {
+        state.history.push({
+          manualBase: { ...state.manualBase },
+          activeMasters: new Set(state.activeMasters)
+        });
+        if (state.history.length > 20) state.history.shift();
+        document.getElementById("btnUndoSim").disabled = state.history.length === 0;
+      }
+
+      function popHistory() {
+        if (!state.history.length) return;
+        const prev = state.history.pop();
+        state.manualBase = { ...prev.manualBase };
+        state.activeMasters = new Set(prev.activeMasters);
+        recomputeSimFromManualAndChips();
+        document.getElementById("btnUndoSim").disabled = state.history.length === 0;
+        playClick("tap");
+        showToast("↶ 已撤销上一步修改");
+        saveToLocal();
+        renderAll();
+      }
+
+      // Layer active Master Chips NON-DESTRUCTIVELY on top of manualBase!
+      function recomputeSimFromManualAndChips(customMasterSet) {
+        const mSet = customMasterSet || state.activeMasters;
+        let next = { ...state.manualBase };
+        MASTERS.forEach(doc => {
+          if (!mSet.has(doc.id)) return;
+          const d = doc.delta;
+          if (d.trafficMult) next.traffic = Math.round(next.traffic * d.trafficMult);
+          if (d.captureMult) next.capture = Math.min(80, +(next.capture * d.captureMult).toFixed(2));
+          if (d.convMult)    next.conv    = Math.min(80, +(next.conv * d.convMult).toFixed(2));
+          if (d.aovMult)     next.aov     = Math.round(next.aov * d.aovMult);
+          if (d.multAdd)     next.mult    = +(next.mult + d.multAdd).toFixed(2);
+          if (d.loopKAdd)    next.loopK   = Math.min(0.68, +(next.loopK + d.loopKAdd).toFixed(2));
+          if (d.brandSet)    next.brand   = Math.max(next.brand, d.brandSet);
+        });
+        if (!customMasterSet) state.sim = next;
+        return next;
+      }
+
+      // ==================== 5. PHYSICS & DIAGNOSTIC ENGINE ====================
+      function calcPhysics(params, marginPct) {
+        const paidLeads = params.traffic * (params.capture / 100);
+        const paidBuyers = paidLeads * (params.conv / 100);
+        const kSafe = Math.min(0.72, Math.max(0, params.loopK));
+        const flywheelMult = 1 / (1 - kSafe * 0.65);
+        const totalBuyers = paidBuyers * flywheelMult;
+        const organicBuyers = Math.max(0, totalBuyers - paidBuyers);
+
+        const ltvRev = params.aov * params.mult;
+        const ltgp = ltvRev * (marginPct / 100);
+        const firstGp = params.aov * (marginPct / 100);
+
+        const monthlyRev = totalBuyers * ltvRev;
+        const monthlyGp = totalBuyers * ltgp;
+        const netProfit = monthlyGp - params.spend;
+
+        const blendedCac = totalBuyers > 0.001 ? (params.spend / totalBuyers) : (params.spend > 0 ? params.spend : 0);
+        const paidCac = paidBuyers > 0.001 ? (params.spend / paidBuyers) : (params.spend > 0 ? params.spend : 0);
+
+        let ratio = 0;
+        let ratioText = "0.0x";
+        if (params.spend === 0 && totalBuyers > 0.001) {
+          ratio = 99; ratioText = "∞ 零投放";
+        } else if (blendedCac > 0 && totalBuyers > 0.001) {
+          ratio = ltgp / blendedCac;
+          ratioText = ratio.toFixed(2) + "x";
+        }
+
+        let sloPct = 0;
+        let sloText = "0%";
+        if (params.spend === 0 && totalBuyers > 0.001) {
+          sloPct = 100; sloText = "100%+";
+        } else if (paidCac > 0 && paidBuyers > 0.001) {
+          sloPct = Math.round((firstGp / paidCac) * 100);
+          sloText = sloPct + "%";
+        }
+
+        const months = [];
+        let prevBuyers = paidBuyers;
+        for (let m = 1; m <= 12; m++) {
+          const brandDrift = params.brand < 20
+            ? Math.pow(0.974, m - 1)
+            : Math.pow(1 + Math.min(0.035, (params.brand - 18) * 0.00085), m - 1);
+          const mPaid = paidBuyers * brandDrift;
+          const mOrg = m === 1 ? paidBuyers * kSafe * 0.35 : prevBuyers * kSafe * 0.85;
+          const mTot = mPaid + mOrg;
+          prevBuyers = mTot;
+          const mNet = mTot * ltgp - params.spend;
+          const orgShare = mTot > 0 ? Math.round((mOrg / mTot) * 100) : 0;
+          months.push({ m, paid: mPaid, org: mOrg, total: mTot, net: mNet, orgShare });
+        }
+        const yearNet = months.reduce((a, b) => a + b.net, 0);
+
+        return {
+          leads: paidLeads, paidBuyers, organicBuyers, totalBuyers,
+          ltvRev, ltgp, firstGp, monthlyRev, monthlyGp, netProfit,
+          blendedCac, paidCac, ratio, ratioText, sloPct, sloText, months, yearNet
+        };
+      }
+
+      function fmtMoney(n) {
+        const sign = n < 0 ? "-" : "";
+        return sign + "¥" + Math.round(Math.abs(n)).toLocaleString("zh-CN");
+      }
+
+      function detectStageAndValves() {
+        const curM = calcPhysics(state.sim, state.margin);
+        const bench = BENCHMARKS[state.model] || BENCHMARKS.saas;
+
+        const valveDetails = {
+          reach: {
+            key: "reach", label: "01 触达引力阀",
+            curValText: `${Math.round(state.sim.traffic).toLocaleString()} 人/月`,
+            benchText: `参考初创盘 ${bench.traffic.toLocaleString()} 人`,
+            healthPct: Math.min(100, Math.round((state.sim.traffic / (bench.traffic * 1.3)) * 100)),
+            humanWhy: `目前每月花费 ${fmtMoney(state.sim.spend)} 触达 ${Math.round(state.sim.traffic).toLocaleString()} 人。若后端阀门还在漏水，盲目加钱买流量只会放大亏损；优先找互补同行借现成精准流量！`,
+            docs: ["abraham", "burgess", "sharp"],
+            gain12m: calcPhysics({ ...state.sim, traffic: Math.round(state.sim.traffic * 1.3) }, state.margin).yearNet - curM.yearNet,
+            weight: state.sim.traffic < bench.traffic * 0.6 ? 1.25 : 0.78
+          },
+          capture: {
+            key: "capture", label: "02 诱饵进池阀",
+            curValText: `${state.sim.capture}%`,
+            benchText: `同赛道健康线 ${bench.capture}%`,
+            healthPct: Math.min(100, Math.round((state.sim.capture / bench.capture) * 100)),
+            humanWhy: `每 100 个对你感兴趣的访客里，有 ${Math.max(0, +(100 - state.sim.capture).toFixed(1))} 个人没留任何联系方式就永远消失了（3:97定律：一上来硬塞收款码吓跑了97%观望客）。`,
+            docs: ["dib", "ellis"],
+            gain12m: calcPhysics({ ...state.sim, capture: Math.min(75, +(state.sim.capture * 1.35).toFixed(2)) }, state.margin).yearNet - curM.yearNet,
+            weight: state.sim.capture < bench.capture * 0.85 ? 1.52 : 0.85
+          },
+          conv: {
+            key: "conv", label: "03 首单成交阀",
+            curValText: `${state.sim.conv}%`,
+            benchText: `同赛道健康线 ${bench.conv}%`,
+            healthPct: Math.min(100, Math.round((state.sim.conv / bench.conv) * 100)),
+            humanWhy: `潜客进了池子却迟迟不付款，核心往往不是嫌贵，而是害怕“买了学不会/太费时间”（价值等式分母太大）或担心踩坑没兜底。`,
+            docs: ["hormozi", "christensen"],
+            gain12m: calcPhysics({ ...state.sim, conv: Math.min(75, +(state.sim.conv * 1.35).toFixed(2)) }, state.margin).yearNet - curM.yearNet,
+            weight: state.sim.conv < bench.conv * 0.85 ? 1.46 : 0.9
+          },
+          aov: {
+            key: "aov", label: "04 阶梯与自清偿阀",
+            curValText: `¥${state.sim.aov} × ${state.sim.mult}倍`,
+            benchText: `首单回本率 ${curM.sloText} (目标≥100%)`,
+            healthPct: Math.min(100, Math.round(((curM.sloPct * 0.5) + ((state.sim.mult / bench.mult) * 50)))),
+            humanWhy: `首单回本率目前 ${curM.sloText}，复购倍数 ${state.sim.mult}x。如果第一单赚的毛利盖不住广告费、又没有后续追销升单，你就永远不敢放手买流量！`,
+            docs: ["brunson", "kennedy"],
+            gain12m: calcPhysics({ ...state.sim, aov: Math.round(state.sim.aov * 1.25), mult: +(state.sim.mult + 0.25).toFixed(2) }, state.margin).yearNet - curM.yearNet,
+            weight: (curM.sloPct < 95 || state.sim.mult < 1.35) ? 1.42 : 0.88
+          },
+          loopK: {
+            key: "loopK", label: "05 绿弧线飞轮环",
+            curValText: `K = ${state.sim.loopK.toFixed(2)}`,
+            benchText: `健康飞轮线 K ≥ ${bench.loopK}`,
+            healthPct: Math.min(100, Math.round((state.sim.loopK / bench.loopK) * 100)),
+            humanWhy: `目前每月由老客免费带回的新客仅 ${curM.organicBuyers.toFixed(1)} 单。点亮顶上这条「绿弧线」，才能摆脱每月重新交保护费买流量的宿命！`,
+            docs: state.netType === "bilateral" ? ["chen", "probst"] : ["probst", "binet"],
+            gain12m: calcPhysics({ ...state.sim, loopK: Math.min(0.68, +(state.sim.loopK + 0.14).toFixed(2)) }, state.margin).yearNet - curM.yearNet,
+            weight: state.sim.loopK < bench.loopK * 0.7 ? 1.34 : 0.86
+          }
+        };
+
+        const sorted = Object.values(valveDetails).sort((a, b) => (b.gain12m * b.weight) - (a.gain12m * a.weight));
+        const topBottleneck = sorted[0];
+
+        let stage = { lv: 2, short: "LV.2 铸剑关", title: "LV.2 铸剑关 · 打磨诱饵与首单自清偿", recommended: ["dib", "hormozi", "brunson", "kennedy"] };
+        if (state.pmf === "untested" || state.pmf === "leaky" || (state.netType === "bilateral" && curM.totalBuyers < 25) || curM.totalBuyers < 4) {
+          stage = {
+            lv: 1, short: "LV.1 破壳关",
+            title: state.netType === "bilateral" ? "LV.1 破壳关 · 锁死百人原子网络点火" : "LV.1 破壳关 · 验证真需求与180秒啊哈留存",
+            recommended: state.netType === "bilateral" ? ["chen", "christensen", "ellis", "hormozi"] : ["christensen", "ellis", "dib", "hormozi"]
+          };
+        } else if (curM.ratio < 3.0 || curM.sloPct < 95) {
+          stage = {
+            lv: 2, short: "LV.2 铸剑关",
+            title: "LV.2 铸剑关 · 冲刺 100% 首单自清偿与 3:1 生死线",
+            recommended: ["dib", "hormozi", "brunson", "kennedy"]
+          };
+        } else if (state.pmf !== "mature" && curM.monthlyRev < 280000) {
+          stage = {
+            lv: 3, short: "LV.3 倍增关",
+            title: "LV.3 倍增关 · 宿主异业劫流与点亮绿弧线放量",
+            recommended: ["abraham", "probst", "ellis", "burgess"]
+          };
+        } else {
+          stage = {
+            lv: 4, short: "LV.4 王座关",
+            title: "LV.4 王座关 · 轻买家广度渗透与 60:40 护城河",
+            recommended: ["sharp", "binet", "probst", "abraham"]
+          };
+        }
+
+        return { curM, bench, valveDetails, topBottleneck, stage };
+      }
+
+      // ==================== 6. LIVE PARTICLE REACTOR CANVAS ====================
+      const canvas = document.getElementById("reactorCanvas");
+      const ctx2d = canvas.getContext("2d");
+      let particles = [];
+      let nodeBoxes = [];
+      let hoveredNodeKey = null;
+      let animId = null;
+
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          fg: cs.getPropertyValue("--foreground").trim() || "#eef2f7",
+          muted: cs.getPropertyValue("--muted-foreground").trim() || "#8b95a7",
+          card: cs.getPropertyValue("--card").trim() || "#131822",
+          bg: cs.getPropertyValue("--background").trim() || "#0b0e14",
+          border: cs.getPropertyValue("--card-border").trim() || "#232b3a",
+          primary: cs.getPropertyValue("--primary").trim() || "#14b884",
+          success: cs.getPropertyValue("--success").trim() || "#22c55e",
+          warning: cs.getPropertyValue("--warning").trim() || "#f59e0b",
+          error: cs.getPropertyValue("--error").trim() || "#f43f5e"
+        };
+      }
+
+      function resizeCanvas() {
+        const box = document.getElementById("canvasContainer");
+        if (!box) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = box.clientWidth * dpr;
+        canvas.height = box.clientHeight * dpr;
+        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function rRect(c2, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c2.beginPath();
+        c2.moveTo(x + rad, y);
+        c2.arcTo(x + w, y, x + w, y + h, rad);
+        c2.arcTo(x + w, y + h, x, y + h, rad);
+        c2.arcTo(x, y + h, x, y, rad);
+        c2.arcTo(x, y, x + w, y, rad);
+        c2.closePath();
+      }
+
+      function spawnParticle(h) {
+        const isLoop = Math.random() < Math.min(0.48, state.sim.loopK * 0.95);
+        if (isLoop) {
+          particles.push({ kind: "loop", t: 0, speed: 0.0085 + Math.random() * 0.0045, size: 3.0 + Math.random() * 1.3 });
+        } else {
+          const passCap = Math.random() < Math.min(0.9, 0.2 + (state.sim.capture / 30));
+          const passConv = passCap && (Math.random() < Math.min(0.9, 0.2 + (state.sim.conv / 28)));
+          const dropStage = !passCap ? 1 : (!passConv ? 2 : 4);
+          particles.push({
+            kind: "forward",
+            x: 32,
+            y: h * 0.58 + (Math.random() - 0.5) * 16,
+            vy: 0,
+            vx: 1.85 + Math.random() * 1.05,
+            dropStage,
+            dropped: false,
+            alpha: 0.94,
+            size: passConv ? 3.3 : 2.3
+          });
+        }
+      }
+
+      function drawReactorFrame() {
+        const box = document.getElementById("canvasContainer");
+        if (!box || state.view !== "reactor") {
+          animId = requestAnimationFrame(drawReactorFrame);
+          return;
+        }
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        if (w < 40) {
+          animId = requestAnimationFrame(drawReactorFrame);
+          return;
+        }
+
+        const c = getThemeColors();
+        const diag = detectStageAndValves();
+        const m = diag.curM;
+        const compact = w < 580;
+
+        ctx2d.clearRect(0, 0, w, h);
+
+        // Subtle technical dot grid
+        ctx2d.fillStyle = c.border;
+        for (let gx = 22; gx < w; gx += 26) {
+          for (let gy = 18; gy < h; gy += 26) {
+            ctx2d.fillRect(gx, gy, 1.2, 1.2);
+          }
+        }
+
+        const cy = h * 0.58;
+        const xs = [w * 0.13, w * 0.375, w * 0.625, w * 0.87];
+        const stations = [
+          {
+            key: "reach", x: xs[0], y: cy,
+            title: compact ? "01 触达" : "01 触达引力",
+            val: compact ? `${Math.round(state.sim.traffic)}` : `${Math.round(state.sim.traffic).toLocaleString()}人/月`
+          },
+          {
+            key: "capture", x: xs[1], y: cy,
+            title: compact ? "02 进池" : "02 诱饵进池",
+            val: compact ? `${state.sim.capture}%` : `${state.sim.capture}% → ${Math.round(m.leads)}人`
+          },
+          {
+            key: "conv", x: xs[2], y: cy,
+            title: compact ? "03 成交" : "03 首单成交",
+            val: compact ? `${state.sim.conv}%` : `${state.sim.conv}% → ${m.totalBuyers.toFixed(1)}单`
+          },
+          {
+            key: "aov", x: xs[3], y: cy,
+            title: compact ? "04 阶梯" : "04 阶梯复购",
+            val: compact ? `¥${state.sim.aov}` : `¥${state.sim.aov} × ${state.sim.mult}x`
+          }
+        ];
+
+        // Forward Pipe Conduit
+        ctx2d.strokeStyle = c.border;
+        ctx2d.lineWidth = 9;
+        ctx2d.lineCap = "round";
+        ctx2d.beginPath();
+        ctx2d.moveTo(xs[0], cy);
+        ctx2d.lineTo(xs[3], cy);
+        ctx2d.stroke();
+
+        ctx2d.strokeStyle = c.primary;
+        ctx2d.globalAlpha = 0.38;
+        ctx2d.lineWidth = 3.2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(xs[0], cy);
+        ctx2d.lineTo(xs[3], cy);
+        ctx2d.stroke();
+        ctx2d.globalAlpha = 1;
+
+        // Top Return "绿弧线" (Station 4 -> Station 1)
+        const arcPeakY = 22;
+        ctx2d.save();
+        ctx2d.strokeStyle = c.success;
+        ctx2d.globalAlpha = 0.28 + Math.min(0.68, state.sim.loopK * 1.2);
+        ctx2d.lineWidth = 2.2 + state.sim.loopK * 4;
+        ctx2d.setLineDash([7, 5]);
+        ctx2d.beginPath();
+        ctx2d.moveTo(xs[3], cy - 28);
+        ctx2d.quadraticCurveTo(w * 0.5, arcPeakY - 14, xs[0], cy - 28);
+        ctx2d.stroke();
+        ctx2d.restore();
+
+        // Top Return Pill ("05 绿弧线")
+        const loopBoxW = compact ? Math.min(225, w - 24) : 272;
+        const loopBoxH = 30;
+        const loopBoxX = w * 0.5 - loopBoxW / 2;
+        const loopBoxY = 10;
+        const loopSel = state.selectedValve === "loopK" || hoveredNodeKey === "loopK";
+        ctx2d.fillStyle = c.card;
+        ctx2d.strokeStyle = loopSel ? c.primary : (diag.topBottleneck.key === "loopK" ? c.warning : c.success);
+        ctx2d.lineWidth = loopSel ? 2.2 : 1.4;
+        rRect(ctx2d, loopBoxX, loopBoxY, loopBoxW, loopBoxH, 15);
+        ctx2d.fill();
+        ctx2d.stroke();
+
+        ctx2d.fillStyle = c.success;
+        ctx2d.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx2d.textAlign = "center";
+        const loopTxt = compact
+          ? `↻ 05 绿弧线 K=${state.sim.loopK.toFixed(2)} (+${m.organicBuyers.toFixed(1)}免CAC客)`
+          : `↻ 05 绿弧线 · 老客免费带新 K=${state.sim.loopK.toFixed(2)} (+${m.organicBuyers.toFixed(1)}单/月)`;
+        ctx2d.fillText(loopTxt, w * 0.5, loopBoxY + 19);
+
+        // Particles Update
+        if (particles.length < 78 && Math.random() < 0.56) spawnParticle(h);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (p.kind === "loop") {
+            p.t += p.speed;
+            if (p.t >= 1) { particles.splice(i, 1); continue; }
+            const t = p.t;
+            const px = (1 - t) * (1 - t) * xs[3] + 2 * (1 - t) * t * (w * 0.5) + t * t * xs[0];
+            const py = (1 - t) * (1 - t) * (cy - 28) + 2 * (1 - t) * t * (arcPeakY - 14) + t * t * (cy - 28);
+            ctx2d.fillStyle = c.success;
+            ctx2d.beginPath();
+            ctx2d.arc(px, py, p.size, 0, Math.PI * 2);
+            ctx2d.fill();
+          } else {
+            p.x += p.vx;
+            if (!p.dropped && p.dropStage === 1 && p.x > xs[1] + 5) {
+              p.dropped = true; p.vy = 0.85 + Math.random() * 0.65; p.vx *= 0.35;
+            } else if (!p.dropped && p.dropStage === 2 && p.x > xs[2] + 5) {
+              p.dropped = true; p.vy = 0.85 + Math.random() * 0.65; p.vx *= 0.35;
+            }
+            if (p.dropped) { p.y += p.vy; p.vy += 0.06; p.alpha -= 0.022; }
+            if (p.x > xs[3] + 24 || p.alpha <= 0 || p.y > h - 5) { particles.splice(i, 1); continue; }
+            ctx2d.save();
+            ctx2d.globalAlpha = Math.max(0, p.alpha);
+            ctx2d.fillStyle = p.dropped ? c.error : (p.x > xs[2] ? c.success : c.primary);
+            ctx2d.beginPath();
+            ctx2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.restore();
+          }
+        }
+
+        // Draw 4 Forward Station Nodes
+        const nw = Math.min(144, w * 0.225);
+        const nh = 62;
+        nodeBoxes = [{ key: "loopK", x: loopBoxX, y: loopBoxY, w: loopBoxW, h: loopBoxH }];
+
+        stations.forEach(st => {
+          const bx = st.x - nw / 2;
+          const by = st.y - nh / 2;
+          nodeBoxes.push({ key: st.key, x: bx, y: by, w: nw, h: nh });
+
+          const isSel = state.selectedValve === st.key;
+          const isHov = hoveredNodeKey === st.key;
+          const isBot = diag.topBottleneck.key === st.key;
+
+          if (isBot || isSel) {
+            ctx2d.save();
+            ctx2d.strokeStyle = isSel ? c.primary : c.warning;
+            ctx2d.globalAlpha = isSel ? 0.3 : 0.36;
+            ctx2d.lineWidth = 5;
+            rRect(ctx2d, bx - 3, by - 3, nw + 6, nh + 6, 15);
+            ctx2d.stroke();
+            ctx2d.restore();
+          }
+
+          ctx2d.fillStyle = c.card;
+          ctx2d.strokeStyle = (isSel || isHov) ? c.primary : (isBot ? c.warning : c.border);
+          ctx2d.lineWidth = (isSel || isBot || isHov) ? 2.2 : 1.2;
+          rRect(ctx2d, bx, by, nw, nh, 12);
+          ctx2d.fill();
+          ctx2d.stroke();
+
+          ctx2d.fillStyle = isBot ? c.warning : (isSel ? c.primary : c.muted);
+          ctx2d.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx2d.textAlign = "center";
+          ctx2d.fillText(isBot && !compact ? `⚠ ${st.title}` : st.title, st.x, by + 23);
+
+          ctx2d.fillStyle = c.fg;
+          ctx2d.font = "800 12.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx2d.fillText(st.val, st.x, by + 44);
+        });
+
+        animId = requestAnimationFrame(drawReactorFrame);
+      }
+
+      canvas.addEventListener("mousemove", (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        let hit = null;
+        for (const nb of nodeBoxes) {
+          if (mx >= nb.x && mx <= nb.x + nb.w && my >= nb.y && my <= nb.y + nb.h) {
+            hit = nb.key; break;
+          }
+        }
+        hoveredNodeKey = hit;
+        canvas.style.cursor = hit ? "pointer" : "default";
+      });
+      canvas.addEventListener("mouseleave", () => { hoveredNodeKey = null; });
+      canvas.addEventListener("click", () => {
+        if (hoveredNodeKey) {
+          playClick("tap");
+          selectValveAndFocus(hoveredNodeKey);
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("themechange", () => renderAll());
+
+      // ==================== 7. GUIDED 4-STEP TURNAROUND COACH & VALVE INSPECTOR ====================
+      const FADERS = [
+        { key: "traffic", valve: "reach",   name: "01 顶层月曝光访客", unit: "人", min: 100, max: 100000, step: 200 },
+        { key: "capture", valve: "capture", name: "02 诱饵进池捕获率", unit: "%",  min: 0.5, max: 55, step: 0.5 },
+        { key: "conv",    valve: "conv",    name: "03 进池首单成交率", unit: "%",  min: 0.5, max: 55, step: 0.5 },
+        { key: "aov",     valve: "aov",     name: "04 首单平均客单价", unit: "¥",  min: 9,   max: 25000, step: 10 },
+        { key: "mult",    valve: "aov",     name: "04b 复购与升单倍数", unit: "×", min: 1.0, max: 5.5, step: 0.05 },
+        { key: "loopK",   valve: "loopK",   name: "05 绿弧线老带新系数", unit: "K", min: 0.0, max: 0.65, step: 0.02 },
+        { key: "spend",   valve: "reach",   name: "月营销推广总花费", unit: "¥",  min: 0,   max: 100000, step: 200 }
+      ];
+
+      function selectValveAndFocus(vKey) {
+        state.selectedValve = vKey;
+        updateTelemetryAndInspector();
+      }
+
+      function renderCoachBar() {
+        const sec = document.getElementById("coachSection");
+        const showBtn = document.getElementById("btnShowCoachAgain");
+        sec.classList.toggle("is-hidden", !state.coachOpen);
+        showBtn.classList.toggle("is-hidden", state.coachOpen);
+        if (!state.coachOpen) return;
+
+        const s1Done = state.activeMasters.has("dib");
+        const s2Done = state.activeMasters.has("hormozi") && state.activeMasters.has("brunson");
+        const s3Done = state.activeMasters.has("abraham") && state.activeMasters.has("probst");
+
+        const steps = [
+          {
+            id: "c1", done: s1Done, next: !s1Done,
+            kicker: "第 1 刀 · 止血刀 (不加预算)",
+            title: "装入迪普「免费诱饵」堵住95%流失",
+            actionLabel: s1Done ? "✓ 已止血扭亏" : "▶ 点我试第一刀",
+            onClick: () => {
+              pushHistory();
+              state.activeMasters.add("dib");
+              state.selectedValve = "capture";
+              recomputeSimFromManualAndChips();
+              playClick("equip");
+              showToast("🗡️ 第一刀生效：狩猎改农耕抓进池，不加广告费已扭亏！");
+              saveToLocal(); renderAll();
+            }
+          },
+          {
+            id: "c2", done: s2Done, next: s1Done && !s2Done,
+            kicker: "第 2 刀 · 印钞刀 (首单回本)",
+            title: "砍分母报价 + 扫码3秒顺手买 + 追销",
+            actionLabel: s2Done ? "✓ 已破100%回本" : "▶ 点我试第二刀",
+            onClick: () => {
+              pushHistory();
+              ["dib", "hormozi", "brunson", "kennedy"].forEach(x => state.activeMasters.add(x));
+              state.selectedValve = "aov";
+              recomputeSimFromManualAndChips();
+              playClick("equip");
+              showToast("💎 第二刀生效：首单自清偿破100% + 生死比破3:1，解锁买量许可！");
+              saveToLocal(); renderAll();
+            }
+          },
+          {
+            id: "c3", done: s3Done, next: s2Done && !s3Done,
+            kicker: "第 3 刀 · 劫流刀 (点亮绿弧线)",
+            title: "宿主70%让利借流 + 晒单战报卡",
+            actionLabel: s3Done ? "✓ 飞轮已满转" : "▶ 点我试第三刀",
+            onClick: () => {
+              pushHistory();
+              ["dib", "hormozi", "brunson", "kennedy", "abraham", "probst"].forEach(x => state.activeMasters.add(x));
+              state.selectedValve = "loopK";
+              recomputeSimFromManualAndChips();
+              playClick("equip");
+              showToast("🚀 第三刀生效：零广告费劫流 + 绿弧线自回流开启，净利几何倍增！");
+              saveToLocal(); renderAll();
+            }
+          },
+          {
+            id: "c4", done: false, next: s3Done,
+            kicker: "第 4 步 · 换你的生意实战",
+            title: "录入你的真实数据 & 导出作战书",
+            actionLabel: "✏️ 录入我的生意 →",
+            onClick: () => { playClick("tap"); openProfileDrawer(); }
+          }
+        ];
+
+        document.getElementById("coachStepsGrid").innerHTML = steps.map(st => `
+          <button type="button" data-coach="${st.id}" class="coach-card ${st.done ? 'done' : (st.next ? 'next-up' : '')}">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:${st.done ? 'var(--success)' : 'var(--primary)'}">${st.kicker}</div>
+              <div style="font-size:13px;font-weight:800;margin-top:2px;color:var(--foreground)">${st.title}</div>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:${st.done ? 'var(--success)' : 'var(--primary)'};margin-top:4px">
+              ${st.actionLabel}
+            </div>
+          </button>
+        `).join("");
+
+        steps.forEach(st => {
+          const el = document.querySelector(`[data-coach="${st.id}"]`);
+          if (el) el.onclick = st.onClick;
+        });
+      }
+
+      function renderTopBars() {
+        const bm = calcPhysics(state.base, state.margin);
+        const diag = detectStageAndValves();
+        const sm = diag.curM;
+
+        document.getElementById("topProjectLabel").textContent =
+          `当前诊断：${state.name}（${state.netType === "bilateral" ? "双边网络" : "单边产品"} · 毛利${state.margin}%）`;
+        document.getElementById("activeCardsCount").textContent = state.activeMasters.size;
+        document.getElementById("pinnedCount").textContent = `(${state.pinnedSparks.size + state.activeMasters.size})`;
+        document.getElementById("btnUndoSim").disabled = state.history.length === 0;
+
+        document.getElementById("presetBar").innerHTML = SCENARIOS.map(sc => `
+          <button type="button" class="arch-chip" data-sc="${sc.id}" aria-pressed="${state.scenarioId === sc.id}">
+            ${sc.pill}
+          </button>
+        `).join("") + (state.scenarioId === "custom" ? `<button type="button" class="arch-chip" aria-pressed="true">✨ 我的自定义盘</button>` : "");
+
+        document.querySelectorAll("[data-sc]").forEach(btn => {
+          btn.onclick = () => {
+            playClick("tap");
+            const sc = SCENARIOS.find(x => x.id === btn.dataset.sc);
+            if (!sc) return;
+            state.scenarioId = sc.id;
+            state.name = sc.name; state.audience = sc.audience; state.outcome = sc.outcome;
+            state.model = sc.model; state.netType = sc.netType; state.pmf = sc.pmf;
+            state.runway = sc.runway; state.margin = sc.margin;
+            state.res = new Set(sc.res);
+            state.base = { ...sc.base };
+            state.manualBase = { ...sc.base };
+            state.sim = { ...sc.base };
+            state.activeMasters.clear();
+            state.history = [];
+            state.selectedValve = "capture";
+            particles = [];
+            document.getElementById("fadersContainer").dataset.boundKey = "";
+            saveToLocal();
+            renderAll();
+          };
+        });
+
+        // Clear Before -> After Live Pill
+        const diff = sm.netProfit - bm.netProfit;
+        document.getElementById("beforeAfterStrip").innerHTML = `
+          <span style="color:var(--muted-foreground)">初始现状 <strong style="color:${bm.netProfit >= 0 ? 'var(--foreground)' : 'var(--error)'}">${fmtMoney(bm.netProfit)}</strong></span>
+          <span style="color:var(--muted-foreground)">➔</span>
+          <span>当前推演 <strong style="color:${sm.netProfit >= 0 ? 'var(--success)' : 'var(--error)'};font-size:13.5px">${fmtMoney(sm.netProfit)}/月</strong></span>
+          ${Math.abs(diff) >= 1 ? `<span style="padding:1px 7px;border-radius:6px;font-weight:800;background:color-mix(in srgb,${diff >= 0 ? 'var(--success)' : 'var(--error)'} 16%,var(--card));color:${diff >= 0 ? 'var(--success)' : 'var(--error)'}">${diff >= 0 ? "+" : ""}${fmtMoney(diff)}</span>` : ""}
+        `;
+      }
+
+      function buildFadersIfNeeded() {
+        const fadersEl = document.getElementById("fadersContainer");
+        const bKey = `${state.scenarioId}_${state.base.traffic}_${state.base.aov}`;
+        if (fadersEl.dataset.boundKey === bKey) return;
+        fadersEl.dataset.boundKey = bKey;
+
+        fadersEl.innerHTML = FADERS.map(fd => {
+          const baseV = state.base[fd.key];
+          const dynMax = Math.max(fd.max, Math.round(baseV * 3));
+          const tickPct = Math.min(98, Math.max(2, ((baseV - fd.min) / (dynMax - fd.min)) * 100));
+          return `
+            <div id="fcard-${fd.key}" class="fader-card">
+              <div class="fader-row-top">
+                <div class="fader-title">
+                  <span>${fd.name}</span>
+                  <span id="flimit-${fd.key}" class="tag-limit is-hidden">★ 最优第一刀</span>
+                </div>
+                <div class="stepper-group">
+                  <button type="button" class="step-mini-btn" data-stepdir="-1" data-fkey="${fd.key}" title="微调减少">−</button>
+                  <input id="fnum-${fd.key}" type="number" step="${fd.step}" value="${state.sim[fd.key]}" class="fader-input mono" />
+                  <button type="button" class="step-mini-btn" data-stepdir="1" data-fkey="${fd.key}" title="微调增加">+</button>
+                  <span style="font-size:12px;color:var(--muted-foreground);min-width:16px">${fd.unit}</span>
+                </div>
+              </div>
+              <div class="slider-track-wrap">
+                <div class="base-tick" style="left:${tickPct}%" title="初始现状基准: ${baseV}${fd.unit}"></div>
+                <input id="frng-${fd.key}" type="range" min="${fd.min}" max="${dynMax}" step="${fd.step}" value="${state.sim[fd.key]}" class="synth-slider" />
+              </div>
+              <div class="fader-meta mono">
+                <span>现状基准: ${baseV}${fd.unit}</span>
+                <span id="fdelta-${fd.key}" style="font-weight:800">持平</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const adjustManualKey = (key, targetSimVal, recordUndo) => {
+          if (recordUndo) pushHistory();
+          // Back-solve manualBase[key] so active chips stay layered cleanly!
+          const curSim = state.sim[key];
+          const curManual = state.manualBase[key];
+          if (curSim > 0 && curManual > 0 && (key === "traffic" || key === "capture" || key === "conv" || key === "aov")) {
+            const chipFactor = curSim / curManual;
+            state.manualBase[key] = +(targetSimVal / chipFactor).toFixed(3);
+          } else {
+            const chipAdd = curSim - curManual;
+            state.manualBase[key] = Math.max(0, +(targetSimVal - chipAdd).toFixed(3));
+          }
+          recomputeSimFromManualAndChips();
+          saveToLocal();
+          renderTopBars();
+          updateTelemetryAndInspector();
+        };
+
+        FADERS.forEach(fd => {
+          const nEl = document.getElementById("fnum-" + fd.key);
+          const rEl = document.getElementById("frng-" + fd.key);
+          nEl.addEventListener("change", () => {
+            let v = parseFloat(nEl.value);
+            if (isNaN(v)) v = 0;
+            state.selectedValve = fd.valve;
+            adjustManualKey(fd.key, Math.max(0, v), true);
+          });
+          rEl.addEventListener("mousedown", () => pushHistory());
+          rEl.addEventListener("touchstart", () => pushHistory(), { passive: true });
+          rEl.addEventListener("input", () => {
+            const v = parseFloat(rEl.value);
+            nEl.value = v;
+            state.selectedValve = fd.valve;
+            adjustManualKey(fd.key, v, false);
+          });
+        });
+
+        document.querySelectorAll("[data-stepdir]").forEach(btn => {
+          btn.onclick = () => {
+            playClick("tap");
+            const key = btn.dataset.fkey;
+            const dir = parseInt(btn.dataset.stepdir, 10);
+            const spec = FADERS.find(x => x.key === key);
+            const nextV = Math.max(0, +(state.sim[key] + dir * spec.step).toFixed(2));
+            state.selectedValve = spec.valve;
+            adjustManualKey(key, nextV, true);
+          };
+        });
+      }
+
+      function toggleMasterModule(masterId) {
+        const mObj = MASTERS.find(x => x.id === masterId);
+        if (!mObj) return;
+        pushHistory();
+        const beforeNet = calcPhysics(state.sim, state.margin).netProfit;
+
+        if (state.activeMasters.has(masterId)) {
+          state.activeMasters.delete(masterId);
+          playClick("tap");
+        } else {
+          state.activeMasters.add(masterId);
+          state.selectedValve = mObj.valve;
+          playClick("equip");
+        }
+        recomputeSimFromManualAndChips();
+        const afterNet = calcPhysics(state.sim, state.margin).netProfit;
+        const diff = afterNet - beforeNet;
+        if (state.activeMasters.has(masterId)) {
+          showToast(`⚡ 已装入【${mObj.name}】芯片：月净利 ${diff >= 0 ? "+" : ""}${fmtMoney(diff)}`);
+        } else {
+          showToast(`已卸下【${mObj.name}】芯片`);
+        }
+        saveToLocal();
+        renderAll();
+      }
+
+      function previewChipImpact(masterId) {
+        const curNet = calcPhysics(state.sim, state.margin).netProfit;
+        const testSet = new Set(state.activeMasters);
+        if (testSet.has(masterId)) testSet.delete(masterId);
+        else testSet.add(masterId);
+        const simPreview = recomputeSimFromManualAndChips(testSet);
+        const nextNet = calcPhysics(simPreview, state.margin).netProfit;
+        return nextNet - curNet;
+      }
+
+      function updateTelemetryAndInspector() {
+        const diag = detectStageAndValves();
+        const bm = calcPhysics(state.base, state.margin);
+        const sm = diag.curM;
+        const bot = diag.topBottleneck;
+
+        document.getElementById("stagePillTag").textContent = diag.stage.short;
+        document.getElementById("bottleneckCallTag").textContent = `⚠ 头号限流阀：${bot.label}`;
+
+        // Sync Fader DOM values & highlights
+        FADERS.forEach(fd => {
+          const nEl = document.getElementById("fnum-" + fd.key);
+          const rEl = document.getElementById("frng-" + fd.key);
+          const card = document.getElementById("fcard-" + fd.key);
+          const lim = document.getElementById("flimit-" + fd.key);
+          const dEl = document.getElementById("fdelta-" + fd.key);
+          if (!card) return;
+          if (document.activeElement !== nEl) nEl.value = state.sim[fd.key];
+          rEl.value = Math.min(parseFloat(rEl.max), state.sim[fd.key]);
+
+          card.classList.toggle("focused", fd.valve === state.selectedValve);
+          const isTop = fd.valve === bot.key && fd.key !== "spend" && fd.key !== "mult";
+          card.classList.toggle("bottleneck-glow", isTop);
+          if (lim) lim.classList.toggle("is-hidden", !isTop);
+
+          const bVal = state.base[fd.key];
+          const sVal = state.sim[fd.key];
+          if (bVal > 0 && Math.abs(sVal - bVal) > 0.001) {
+            const pct = Math.round(((sVal - bVal) / bVal) * 100);
+            dEl.textContent = pct > 0 ? `较现状 +${pct}%` : `较现状 ${pct}%`;
+            dEl.style.color = pct > 0 ? "var(--success)" : "var(--warning)";
+          } else {
+            dEl.textContent = "与现状持平";
+            dEl.style.color = "var(--muted-foreground)";
+          }
+        });
+
+        // 5 Valve Selector Cards
+        const liveValves = [
+          { key: "reach",   label: "01 触达引力", val: `${Math.round(state.sim.traffic).toLocaleString()} 人`, sub: `推广费 ${fmtMoney(state.sim.spend)}` },
+          { key: "capture", label: "02 诱饵进池", val: `${state.sim.capture}%`, sub: `进池 ${Math.round(sm.leads)} 潜客` },
+          { key: "conv",    label: "03 首单成交", val: `${state.sim.conv}%`, sub: `直购 ${sm.paidBuyers.toFixed(1)} 单` },
+          { key: "aov",     label: "04 阶梯与回本", val: `¥${state.sim.aov}×${state.sim.mult}x`, sub: `首单回本 ${sm.sloText}` },
+          { key: "loopK",   label: "05 绿弧线飞轮", val: `K = ${state.sim.loopK.toFixed(2)}`, sub: `白送 +${sm.organicBuyers.toFixed(1)} 单/月` }
+        ];
+        document.getElementById("valveTabsGrid").innerHTML = liveValves.map(v => {
+          const isBot = bot.key === v.key;
+          return `
+            <button type="button" class="valve-btn ${isBot ? 'is-bottleneck' : ''}" data-vtab="${v.key}" aria-selected="${state.selectedValve === v.key}">
+              <div class="valve-top">
+                <span>${v.label}</span>
+                ${isBot ? '<span style="color:var(--warning);font-weight:850">⚠最卡</span>' : '<span style="opacity:0.6">点击诊断</span>'}
+              </div>
+              <div class="valve-val mono">${v.val}</div>
+              <div class="valve-sub">${v.sub}</div>
+            </button>
+          `;
+        }).join("");
+        document.querySelectorAll("[data-vtab]").forEach(btn => {
+          btn.onclick = () => { playClick("tap"); selectValveAndFocus(btn.dataset.vtab); };
+        });
+
+        // Contextual Valve Microscope Inspector (Responds immediately to whichever valve user clicked!)
+        const activeV = diag.valveDetails[state.selectedValve] || bot;
+        const isWarn = activeV.key === bot.key;
+        const matchingDocs = activeV.docs.map(id => MASTERS.find(m => m.id === id)).filter(Boolean);
+
+        document.getElementById("valveInspectorBox").className = `valve-inspector ${isWarn ? 'is-warn' : ''}`;
+        document.getElementById("valveInspectorBox").innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+            <div style="font-size:14px;font-weight:850;display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <span>🔬 正在解剖：【${activeV.label}】</span>
+              ${isWarn ? '<span class="tag-limit">⚠ 当前全盘头号限流阀 · 优先改这里！</span>' : `<button type="button" id="btnJumpBottleneck" class="pill-btn" style="min-height:24px;padding:2px 8px;font-size:12px">跳至头号限流阀 (${bot.label}) →</button>`}
+            </div>
+            <span class="mono" style="font-size:12px;font-weight:750;color:var(--muted-foreground)">当前 ${activeV.curValText} ｜ ${activeV.benchText}</span>
+          </div>
+
+          <div class="bench-bar">
+            <div class="bench-fill" style="width:${activeV.healthPct}%;background:${activeV.healthPct < 65 ? 'var(--warning)' : 'var(--success)'}"></div>
+          </div>
+
+          <div style="font-size:13px;color:var(--foreground);line-height:1.55">
+            <strong>🩺 人话病因：</strong><span style="color:var(--muted-foreground)">${activeV.humanWhy}</span>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:4px">
+            <span style="font-size:12px;font-weight:800;color:var(--muted-foreground)">💊 专治此阀门的处方芯片：</span>
+            ${matchingDocs.map(doc => {
+              const on = state.activeMasters.has(doc.id);
+              const imp = previewChipImpact(doc.id);
+              return `
+                <button type="button" data-inspdoc="${doc.id}" class="pill-btn ${on ? '' : 'primary'}" style="min-height:30px;padding:4px 11px;font-size:12px">
+                  <span>${on ? `✓ 已装 ${doc.name}` : `⚡ 装入 ${doc.name} 处方`}</span>
+                  <span class="mono" style="opacity:0.9">${on ? "(点击卸下)" : `(${imp >= 0 ? '+' : ''}${fmtMoney(imp)}/月)`}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        const jumpBtn = document.getElementById("btnJumpBottleneck");
+        if (jumpBtn) jumpBtn.onclick = () => { playClick("tap"); selectValveAndFocus(bot.key); };
+        document.querySelectorAll("[data-inspdoc]").forEach(btn => {
+          btn.onclick = () => toggleMasterModule(btn.dataset.inspdoc);
+        });
+
+        // 4 Human-Friendly Telemetry KPIs
+        const netDelta = sm.netProfit - bm.netProfit;
+        document.getElementById("telemetryCards").innerHTML = `
+          <div class="tele-box">
+            <div>
+              <div class="tele-label">① 每月到手营销净利</div>
+              <div class="tele-val mono" style="color:${sm.netProfit >= 0 ? 'var(--success)' : 'var(--error)'}">${fmtMoney(sm.netProfit)}</div>
+            </div>
+            <div class="tele-explain">
+              较现状 <strong class="mono" style="color:${netDelta >= 0 ? 'var(--success)' : 'var(--error)'}">${netDelta >= 0 ? "+" : ""}${fmtMoney(netDelta)}</strong>（总毛利扣推广费）
+            </div>
+          </div>
+
+          <div class="tele-box">
+            <div>
+              <div class="tele-label">② 投流生死比 (LTGP:CAC)</div>
+              <div class="tele-val mono">${sm.ratioText}</div>
+            </div>
+            <div class="tele-explain">
+              ${sm.ratio >= 3 ? "🔥 花1块赚回3块+，可安全踩油门放量" : (sm.ratio < 1 ? "☠️ 花1块赚不回1块，买量即倒贴" : "⚠️ 刚够温饱，跨过 3.0x 才敢扩量")}
+            </div>
+          </div>
+
+          <div class="tele-box">
+            <div>
+              <div class="tele-label">③ 首单当天回本率 (SLO)</div>
+              <div class="tele-val mono" style="color:${sm.sloPct >= 100 ? 'var(--success)' : 'var(--foreground)'}">${sm.sloText}</div>
+            </div>
+            <div class="tele-explain">
+              ${sm.sloPct >= 100 ? "👑 第一单毛利当天100%赚回广告费！" : "第一单毛利能盖住多少买量费 (≥100%无敌)"}
+            </div>
+          </div>
+
+          <div class="tele-box">
+            <div>
+              <div class="tele-label">④ 绿弧线免费自来客</div>
+              <div class="tele-val mono" style="color:var(--success)">+${sm.organicBuyers.toFixed(1)}单</div>
+            </div>
+            <div class="tele-explain">
+              老客口碑每月白送的新单（占总成交 <strong class="mono">${sm.totalBuyers > 0 ? Math.round((sm.organicBuyers / sm.totalBuyers) * 100) : 0}%</strong>）
+            </div>
+          </div>
+        `;
+
+        render12MonthChart(bm, sm);
+      }
+
+      function render12MonthChart(bm, sm) {
+        const bMonths = bm.months;
+        const sMonths = sm.months;
+        const allVals = [...bMonths.map(x => x.net), ...sMonths.map(x => x.net), 0];
+        const minV = Math.min(...allVals);
+        const maxV = Math.max(...allVals, minV + 1000);
+
+        const W = 580, H = 188, pL = 58, pR = 16, pT = 16, pB = 26;
+        const pw = W - pL - pR, ph = H - pT - pB;
+        const xOf = (i) => pL + (i / 11) * pw;
+        const yOf = (v) => pT + ph - ((v - minV) / (maxV - minV)) * ph;
+
+        const bPath = bMonths.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.net).toFixed(1)}`).join(" ");
+        const sPath = sMonths.map((d, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)},${yOf(d.net).toFixed(1)}`).join(" ");
+        const y0 = yOf(0).toFixed(1);
+        const areaPath = `${sPath} L${xOf(11).toFixed(1)},${y0} L${xOf(0).toFixed(1)},${y0} Z`;
+
+        const fmtAxis = (n) => {
+          const s = n < 0 ? "-" : "";
+          const a = Math.abs(n);
+          return a >= 10000 ? `${s}¥${(a / 10000).toFixed(1)}w` : `${s}¥${Math.round(a)}`;
+        };
+
+        const dots = sMonths.map((d, i) => {
+          const cx = xOf(i).toFixed(1), cy = yOf(d.net).toFixed(1);
+          const isHov = state.hoverMonth === i;
+          return `
+            <g class="m-hit" data-midx="${i}" style="cursor:pointer">
+              <rect x="${xOf(i) - pw / 22}" y="${pT}" width="${pw / 11}" height="${ph}" fill="transparent" />
+              ${isHov ? `<line x1="${cx}" y1="${pT}" x2="${cx}" y2="${pT + ph}" stroke="var(--primary)" stroke-dasharray="2 2" />` : ""}
+              <circle cx="${cx}" cy="${cy}" r="${isHov ? 5.5 : 3.2}" fill="var(--primary)" />
+            </g>
+          `;
+        }).join("");
+
+        const xTicks = [0, 2, 5, 8, 11].map(i =>
+          `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">第${i + 1}月</text>`
+        ).join("");
+
+        document.getElementById("chartContainer").innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;user-select:none">
+            <line x1="${pL}" y1="${pT}" x2="${W - pR}" y2="${pT}" stroke="var(--card-border)" />
+            <line x1="${pL}" y1="${y0}" x2="${W - pR}" y2="${y0}" stroke="var(--border)" stroke-dasharray="4 3" />
+            <line x1="${pL}" y1="${pT + ph}" x2="${W - pR}" y2="${pT + ph}" stroke="var(--card-border)" />
+            <text x="${pL - 7}" y="${pT + 9}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${fmtAxis(maxV)}</text>
+            <text x="${pL - 7}" y="${y0}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">¥0</text>
+            <text x="${pL - 7}" y="${pT + ph}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${fmtAxis(minV)}</text>
+            <path d="${areaPath}" fill="var(--primary)" fill-opacity="0.14" />
+            <path d="${bPath}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="5 4" />
+            <path d="${sPath}" fill="none" stroke="var(--primary)" stroke-width="2.8" />
+            ${dots}
+            ${xTicks}
+          </svg>
+        `;
+
+        document.querySelectorAll(".m-hit").forEach(g => {
+          g.addEventListener("mouseenter", () => {
+            const idx = parseInt(g.dataset.midx, 10);
+            state.hoverMonth = idx;
+            const sd = sMonths[idx], bd = bMonths[idx];
+            document.getElementById("monthHoverReadout").innerHTML =
+              `<strong>第 ${idx + 1} 个月账本：</strong>调优后月净利 <strong class="mono" style="color:var(--success)">${fmtMoney(sd.net)}</strong>（现状 ${fmtMoney(bd.net)}）｜ 当月绿弧线免费自来客占比 <strong class="mono" style="color:var(--primary)">${sd.orgShare}%</strong>`;
+          });
+        });
+
+        document.getElementById("yearTotalFooter").innerHTML = `
+          <span style="color:var(--muted-foreground)">维持现状12个月累计: ${fmtMoney(bm.yearNet)}</span>
+          <span style="font-weight:850;color:var(--success)">调优后12个月累计净利: ${fmtMoney(sm.yearNet)}（全年多赚 ${fmtMoney(sm.yearNet - bm.yearNet)}）</span>
+        `;
+      }
+
+      // ==================== 8. VIEW 2: 12 MASTER COUNCIL ====================
+      function renderCouncilView() {
+        const diag = detectStageAndValves();
+        const m = diag.curM;
+
+        document.getElementById("councilStageTag").textContent = diag.stage.title;
+        document.getElementById("councilVerdictHeadline").textContent =
+          state.runway === "short" || diag.stage.lv <= 2
+            ? `院长两问裁决：「${state.name}」现金跑道偏紧 → 严禁学大厂烧钱铺泛品牌！全火力走【诱饵农耕 + 首单当天回本】`
+            : `院长两问裁决：「${state.name}」跑道充裕且模型成熟 → 停止打折薅私域存量，转向【轻买家场景破圈 + 60:40 品牌护城河】`;
+
+        document.getElementById("councilVerdictSub").textContent =
+          `为什么12本书互相矛盾？看清下面三座天平上你的指针落点，以后遇到任何营销建议都不会再选错药方：`;
+
+        const ax1 = state.netType === "bilateral" ? 88 : 18;
+        const ax2 = (state.runway === "long" && diag.stage.lv >= 3) ? 32 : 85;
+        const ax3 = (state.model === "ecom" && diag.stage.lv >= 3) ? 24 : 78;
+
+        const axes = [
+          {
+            left: "单边漏斗放量 (迪普/布兰森)", right: "百人小圈高密度点火 (安德鲁·陈)", pos: ax1,
+            note: ax1 > 50 ? "第一问：单人没法用（双边网络）→ 必须锁死1个百人小圈子点火，撒网必死" : "第一问：单人买回去就能用 → 适合用标准化诱饵漏斗持续放大"
+          },
+          {
+            left: "60:40 长期品牌储蓄 (比内)", right: "每分钱当月回血 (霍莫齐/肯尼迪)", pos: ax2,
+            note: ax2 > 50 ? "第二问：现金不够烧半年 → 每分投入必须挂免费诱饵与顺手买回本" : "第二问：现金充裕 → 拨出45%~60%做非打折品牌干货抵御买量涨价"
+          },
+          {
+            left: "拉外部轻买家渗透率 (夏普)", right: "死磕私域名单升单 (亚伯拉罕)", pos: ax3,
+            note: ax3 > 50 ? "当前先把进池潜客7封追销与后端复购阶梯吃透利润最高" : "大众消费成熟盘，80%增量在尚未买过你的外部轻买家"
+          }
+        ];
+
+        document.getElementById("tensionCompassGrid").innerHTML = axes.map(ax => `
+          <div class="axis-card">
+            <div class="axis-poles">
+              <span style="color:${ax.pos < 50 ? 'var(--primary)' : 'var(--muted-foreground)'}">${ax.left}</span>
+              <span style="color:${ax.pos >= 50 ? 'var(--primary)' : 'var(--muted-foreground)'}">${ax.right}</span>
+            </div>
+            <div class="axis-track"><div class="axis-knob" style="left:${ax.pos}%"></div></div>
+            <div style="font-size:12px;color:var(--muted-foreground)">${ax.note}</div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll("#masterFilterPills [data-mfilter]").forEach(btn => {
+          btn.setAttribute("aria-pressed", btn.dataset.mfilter === state.masterFilter ? "true" : "false");
+          btn.onclick = () => {
+            playClick("tap");
+            state.masterFilter = btn.dataset.mfilter;
+            renderCouncilView();
+          };
+        });
+
+        const recSet = new Set(diag.stage.recommended);
+        const filtered = MASTERS.filter(doc => {
+          if (state.masterFilter === "recommended") return recSet.has(doc.id);
+          if (state.masterFilter === "all") return true;
+          return doc.filterTag === state.masterFilter;
+        });
+
+        document.getElementById("masterCardsDeck").innerHTML = filtered.map(doc => {
+          const isEq = state.activeMasters.has(doc.id);
+          const isRec = recSet.has(doc.id);
+          const impact = previewChipImpact(doc.id);
+          return `
+            <article class="tactical-card ${isEq ? 'equipped' : (isRec ? 'priority-pick' : '')}">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    <div class="crest mono">${doc.crest}</div>
+                    <div style="min-width:0">
+                      <div style="font-size:15px;font-weight:850">${doc.name}</div>
+                      <div style="font-size:12px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${doc.book}</div>
+                    </div>
+                  </div>
+                  ${isRec ? '<span class="tag-limit">本关主诊</span>' : ''}
+                </div>
+
+                <div style="font-size:12.5px;color:var(--muted-foreground);background:var(--background);padding:10px 12px;border-radius:11px;border:1px solid var(--card-border)">
+                  <strong style="color:var(--foreground)">🔍 灵魂拷问：</strong>${doc.askFn(state, m)}
+                </div>
+
+                <div style="font-size:13px;line-height:1.55">
+                  <strong style="color:var(--primary)">💊 落地动作：</strong>${doc.playFn(state)}
+                </div>
+              </div>
+
+              <div style="padding-top:11px;border-top:1px solid var(--card-border);display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;font-size:12px" class="mono">
+                  <span style="color:var(--muted-foreground)">${doc.buffLabel.split("(")[0]}</span>
+                  <span style="font-weight:800;color:var(--success)">
+                    ${isEq ? "✓ 已叠加生效" : `预计月净利 ${impact >= 0 ? "+" : ""}${fmtMoney(impact)}`}
+                  </span>
+                </div>
+                <button type="button" data-equipcard="${doc.id}" class="pill-btn ${isEq ? '' : 'primary'}" style="width:100%;justify-content:center">
+                  ${isEq ? "✓ 已在反应堆运行（点击可卸下）" : "⚡ 装入反应堆测试效果"}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-equipcard]").forEach(btn => {
+          btn.onclick = () => toggleMasterModule(btn.dataset.equipcard);
+        });
+      }
+
+      // ==================== 9. VIEW 3: SPARK COMBINATOR WITH 1-CLICK COPY ====================
+      function getFilteredSparks() {
+        const z = document.getElementById("sparkZoneSelect").value;
+        return z === "all" ? SPARK_RECIPES : SPARK_RECIPES.filter(s => s.zone === z);
+      }
+
+      function renderSparkView(animateSpin) {
+        const pool = getFilteredSparks();
+        if (state.currentSparkIdx >= pool.length || state.currentSparkIdx < 0) state.currentSparkIdx = 0;
+        const sp = pool[state.currentSparkIdx] || SPARK_RECIPES[0];
+        const doc = MASTERS.find(m => m.id === sp.masterId) || MASTERS[0];
+        const isPinned = state.pinnedSparks.has(sp.id);
+        const zoneNames = { cold: "零预算冷启动破冰", magnet: "高诱惑抓私域诱饵", close: "临门一脚逼单与顺手买", loop: "绿弧线老带新裂变" };
+        const renderedHook = sp.hookFn(state);
+
+        document.getElementById("alchemyReels").innerHTML = `
+          <div class="reel-slot ${animateSpin ? 'spinning' : ''}">
+            <div style="font-size:12px;font-weight:800;color:var(--muted-foreground)">01 · 你的当前业务靶点</div>
+            <div style="font-size:15px;font-weight:850;margin-top:5px">「${state.name}」</div>
+            <div style="font-size:12px;color:var(--primary);font-weight:750;margin-top:4px">战区：${zoneNames[sp.zone] || sp.zone}</div>
+          </div>
+          <div class="reel-slot ${animateSpin ? 'spinning' : ''}">
+            <div style="font-size:12px;font-weight:800;color:var(--muted-foreground)">02 · 碰撞的大师野路子</div>
+            <div style="font-size:15px;font-weight:850;margin-top:5px">${sp.lens}</div>
+            <div style="font-size:12px;color:var(--muted-foreground);margin-top:4px">原著：${doc.book}</div>
+          </div>
+          <div class="reel-slot ${animateSpin ? 'spinning' : ''}">
+            <div style="font-size:12px;font-weight:800;color:var(--muted-foreground)">03 · 反常识破局点</div>
+            <div style="font-size:13px;font-weight:700;margin-top:5px;line-height:1.45">${sp.twist}</div>
+          </div>
+        `;
+
+        if (animateSpin) {
+          setTimeout(() => {
+            document.querySelectorAll(".reel-slot").forEach(el => el.classList.remove("spinning"));
+          }, 180);
+        }
+
+        document.getElementById("sparkOutputCard").innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div>
+              <span style="font-size:12px;font-weight:800;color:var(--primary)">剧本 ${state.currentSparkIdx + 1} / ${pool.length} · 48小时可验证实战方案</span>
+              <h3 style="font-size:18px;font-weight:850;margin:4px 0 0">${sp.title}</h3>
+            </div>
+            <button type="button" id="btnPinSpark" class="pill-btn ${isPinned ? '' : 'primary'}">
+              ${isPinned ? "✓ 已钉入作战蓝图" : "📌 钉入我的作战蓝图"}
+            </button>
+          </div>
+
+          <div class="hook-quote">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+              <span style="font-size:12px;font-weight:850;color:var(--primary)">📋 可直接改字发送的现成话术 / 钩子模板：</span>
+              <button type="button" id="btnCopyHookText" class="pill-btn" style="min-height:26px;padding:2px 10px;font-size:12px">
+                📄 一键复制这段话术
+              </button>
+            </div>
+            <div id="hookRawText" style="line-height:1.6">${renderedHook}</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:12px">
+            <div style="background:var(--background);padding:12px 14px;border-radius:12px;border:1px solid var(--card-border)">
+              <div style="font-size:12px;font-weight:850;color:var(--success);margin-bottom:3px">⚡ 48 小时最小落地动作</div>
+              <div style="font-size:13px">${sp.step48h}</div>
+            </div>
+            <div style="background:var(--background);padding:12px 14px;border-radius:12px;border:1px solid var(--card-border)">
+              <div style="font-size:12px;font-weight:850;color:var(--warning);margin-bottom:3px">🎯 唯一验收指标</div>
+              <div style="font-size:13px" class="mono">${sp.metric}</div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btnCopyHookText").onclick = () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(renderedHook).then(() => {
+              playClick("equip");
+              showToast("✅ 话术已复制！可直接粘贴去发私信或改标题");
+            });
+          }
+        };
+
+        document.getElementById("btnPinSpark").onclick = () => {
+          if (state.pinnedSparks.has(sp.id)) {
+            state.pinnedSparks.delete(sp.id); playClick("tap"); showToast("已从作战蓝图移除");
+          } else {
+            state.pinnedSparks.add(sp.id); playClick("equip"); showToast("📌 已钉入右上角《作战蓝图》！");
+          }
+          saveToLocal(); renderTopBars(); renderSparkView(false);
+        };
+
+        document.getElementById("sparkPoolCounter").textContent = `共 ${pool.length} 套剧本`;
+        document.getElementById("sparkMiniGrid").innerHTML = pool.map((item, idx) => `
+          <button type="button" data-pickspark="${idx}" class="valve-btn" aria-selected="${idx === state.currentSparkIdx}">
+            <div style="font-size:12px;font-weight:750;color:var(--primary)">${item.lens}</div>
+            <div style="font-size:13px;font-weight:800;margin-top:3px">${item.title}</div>
+          </button>
+        `).join("");
+
+        document.querySelectorAll("[data-pickspark]").forEach(btn => {
+          btn.onclick = () => {
+            playClick("tap");
+            state.currentSparkIdx = parseInt(btn.dataset.pickspark, 10);
+            renderSparkView(false);
+          };
+        });
+      }
+
+      // ==================== 10. PROFILE WIZARD & BLUEPRINT DRAWERS ====================
+      function openProfileDrawer() {
+        document.getElementById("inpBizName").value = state.name;
+        document.getElementById("inpAudience").value = state.audience;
+        document.getElementById("inpOutcome").value = state.outcome;
+        document.getElementById("selModel").value = state.model;
+        document.getElementById("selNetType").value = state.netType;
+
+        let rp = "short_sticky";
+        if (state.pmf === "leaky" || state.pmf === "untested") rp = "short_leaky";
+        else if (state.runway === "long") rp = "long_mature";
+        document.getElementById("selRunwayPmf").value = rp;
+
+        document.getElementById("inpBaseTraffic").value = state.base.traffic;
+        document.getElementById("inpBaseCapture").value = state.base.capture;
+        document.getElementById("inpBaseConv").value = state.base.conv;
+        document.getElementById("inpBaseAov").value = state.base.aov;
+        document.getElementById("inpBaseMult").value = state.base.mult;
+        document.getElementById("inpBaseSpend").value = state.base.spend;
+        document.getElementById("inpMarginPct").value = state.margin;
+        document.getElementById("inpBaseLoopK").value = state.base.loopK;
+
+        const renderResChips = () => {
+          document.getElementById("drawerResources").innerHTML = HAND_RESOURCES.map(r => {
+            const on = state.res.has(r.id);
+            return `<button type="button" data-dres="${r.id}" aria-pressed="${on}" class="mod-chip">${on ? "✓" : "+"} ${r.label}</button>`;
+          }).join("");
+          document.querySelectorAll("[data-dres]").forEach(b => {
+            b.onclick = () => {
+              const id = b.dataset.dres;
+              if (state.res.has(id)) state.res.delete(id); else state.res.add(id);
+              renderResChips();
+            };
+          });
+        };
+        renderResChips();
+        document.getElementById("profileDrawer").classList.remove("is-hidden");
+      }
+
+      document.getElementById("btnFillIndustryAvg").onclick = () => {
+        const mod = document.getElementById("selModel").value;
+        const b = BENCHMARKS[mod] || BENCHMARKS.saas;
+        document.getElementById("inpBaseTraffic").value = b.traffic;
+        document.getElementById("inpBaseCapture").value = +(b.capture * 0.55).toFixed(1);
+        document.getElementById("inpBaseConv").value = +(b.conv * 0.65).toFixed(1);
+        document.getElementById("inpBaseAov").value = b.aov;
+        document.getElementById("inpBaseMult").value = 1.1;
+        document.getElementById("inpBaseSpend").value = b.spend;
+        document.getElementById("inpMarginPct").value = b.margin;
+        document.getElementById("inpBaseLoopK").value = 0.05;
+        playClick("tap");
+        showToast("🪄 已自动填入该赛道常见起步基准值，可按实际微调！");
+      };
+
+      function applyProfileChanges() {
+        state.scenarioId = "custom";
+        state.name = document.getElementById("inpBizName").value.trim() || "我的商业项目";
+        state.audience = document.getElementById("inpAudience").value.trim() || "核心目标客户";
+        state.outcome = document.getElementById("inpOutcome").value.trim() || "快速拿到理想成果";
+        state.model = document.getElementById("selModel").value;
+        state.netType = document.getElementById("selNetType").value;
+
+        const rp = document.getElementById("selRunwayPmf").value;
+        if (rp === "short_leaky") { state.runway = "short"; state.pmf = "leaky"; }
+        else if (rp === "long_mature") { state.runway = "long"; state.pmf = "mature"; }
+        else { state.runway = "short"; state.pmf = "sticky"; }
+
+        state.margin = Math.min(99, Math.max(5, parseFloat(document.getElementById("inpMarginPct").value) || 75));
+        const newBase = {
+          traffic: Math.max(10, parseFloat(document.getElementById("inpBaseTraffic").value) || 3000),
+          capture: Math.min(90, Math.max(0.1, parseFloat(document.getElementById("inpBaseCapture").value) || 4)),
+          conv: Math.min(90, Math.max(0.1, parseFloat(document.getElementById("inpBaseConv").value) || 3)),
+          aov: Math.max(1, parseFloat(document.getElementById("inpBaseAov").value) || 99),
+          mult: Math.max(1, parseFloat(document.getElementById("inpBaseMult").value) || 1.1),
+          loopK: Math.min(0.65, Math.max(0, parseFloat(document.getElementById("inpBaseLoopK").value) || 0.05)),
+          spend: Math.max(0, parseFloat(document.getElementById("inpBaseSpend").value) || 0),
+          brand: state.runway === "long" ? 40 : 25
+        };
+
+        state.base = { ...newBase };
+        state.manualBase = { ...newBase };
+        state.sim = { ...newBase };
+        state.activeMasters.clear();
+        state.history = [];
+        document.getElementById("fadersContainer").dataset.boundKey = "";
+        document.getElementById("profileDrawer").classList.add("is-hidden");
+
+        // Auto-select the biggest bottleneck valve for their custom business!
+        const diag = detectStageAndValves();
+        state.selectedValve = diag.topBottleneck.key;
+
+        saveToLocal();
+        playClick("equip");
+        showToast(`✅ 已为「${state.name}」生成专属反应堆！头号限流阀已锁定`);
+        renderAll();
+      }
+
+      function buildBlueprintMarkdown() {
+        const diag = detectStageAndValves();
+        const bm = calcPhysics(state.base, state.margin);
+        const sm = diag.curM;
+        const eqMasters = MASTERS.filter(m => state.activeMasters.has(m.id));
+        const pinned = SPARK_RECIPES.filter(s => state.pinnedSparks.has(s.id));
+
+        return [
+          `# ⚡《${state.name}》增长反应堆 · 通关作战蓝图`,
+          `> **目标客户**：${state.audience} ｜ **核心交付**：${state.outcome}`,
+          `> **当前定级**：${diag.stage.title}`,
+          `> **头号限流阀**：${diag.topBottleneck.label}（${diag.topBottleneck.humanWhy}）`,
+          ``,
+          `## 一、反应堆推演目标账本（初始现状 ➔ 调优后）`,
+          `- **访客 × 进池率 × 成交率**：${state.base.traffic}人 × ${state.base.capture}% × ${state.base.conv}% ➔ **${state.sim.traffic}人 × ${state.sim.capture}% × ${state.sim.conv}%**`,
+          `- **首单客单价 × 复购倍数 × 绿弧线K**：¥${state.base.aov} × ${state.base.mult}x (K=${state.base.loopK}) ➔ **¥${state.sim.aov} × ${state.sim.mult}x (K=${state.sim.loopK})**`,
+          `- **每月到手营销净利**：${fmtMoney(bm.netProfit)} ➔ **${fmtMoney(sm.netProfit)}**（12个月预计累计净利：**${fmtMoney(sm.yearNet)}**）`,
+          `- **投流生死比 (LTGP:CAC)**：${bm.ratioText} ➔ **${sm.ratioText}** ｜ 首单当天回本率：**${sm.sloText}**`,
+          ``,
+          `## 二、已启用的大师处方芯片 (${eqMasters.length}项)`,
+          ...(eqMasters.length
+            ? eqMasters.map(m => `- [ ] **${m.name}（${m.book}）**：${m.playFn(state)}`)
+            : [`- [ ] **优先打穿头号限流阀（${diag.topBottleneck.label}）**`]),
+          ``,
+          `## 三、钉选的 48 小时反常识破局实验 (${pinned.length}项)`,
+          ...pinned.map(p => `- [ ] **${p.title}（${p.lens}）**\n  - 抄作业话术：${p.hookFn(state)}\n  - 48h动作：${p.step48h}（验收：${p.metric}）`)
+        ].join("\n");
+      }
+
+      function openBlueprintDrawer() {
+        const diag = detectStageAndValves();
+        const bm = calcPhysics(state.base, state.margin);
+        const sm = diag.curM;
+        const eqMasters = MASTERS.filter(m => state.activeMasters.has(m.id));
+        const pinned = SPARK_RECIPES.filter(s => state.pinnedSparks.has(s.id));
+
+        document.getElementById("blueprintBody").innerHTML = `
+          <div style="background:var(--background);border:1px solid var(--card-border);border-radius:13px;padding:13px">
+            <div style="font-size:12px;font-weight:800;color:var(--primary)">${diag.stage.title}</div>
+            <div class="mono" style="font-size:13px;margin-top:5px">
+              月净利: <span>${fmtMoney(bm.netProfit)}</span> ➔ <strong style="color:${sm.netProfit >= 0 ? 'var(--success)' : 'var(--error)'}">${fmtMoney(sm.netProfit)}/月</strong>
+              ｜ 生死比 ${sm.ratioText} ｜ 首单回本 ${sm.sloText}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted-foreground);margin-bottom:6px">⚡ 已装入反应堆的大师处方 (${eqMasters.length})</div>
+            ${eqMasters.length ? eqMasters.map(m => `
+              <div style="background:var(--background);border:1px solid var(--card-border);border-radius:10px;padding:10px;margin-bottom:6px;font-size:12.5px">
+                <strong>${m.name} · ${m.book}</strong><br/>
+                <span style="color:var(--muted-foreground)">${m.playFn(state)}</span>
+              </div>
+            `).join("") : `<div style="font-size:12px;color:var(--muted-foreground)">暂未装入大师芯片（可在总控台向导条或会诊桌一键装入）</div>`}
+          </div>
+
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted-foreground);margin-bottom:6px">📌 钉选的 48h 破局实验与话术 (${pinned.length})</div>
+            ${pinned.map(p => `
+              <div style="background:var(--background);border:1px solid var(--card-border);border-radius:10px;padding:10px;margin-bottom:6px;font-size:12.5px">
+                <strong>${p.title}</strong><br/>
+                <span style="color:var(--muted-foreground)">${p.step48h}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        document.getElementById("blueprintDrawer").classList.remove("is-hidden");
+      }
+
+      // ==================== 11. GLOBAL WIRING & BOOT ====================
+      function switchStudioView(v) {
+        state.view = v;
+        ["reactor", "council", "sparks"].forEach(k => {
+          document.getElementById("view-" + k).classList.toggle("is-hidden", k !== v);
+        });
+        document.querySelectorAll(".seg-btn[data-view]").forEach(b => {
+          b.setAttribute("aria-selected", b.dataset.view === v ? "true" : "false");
+        });
+        if (v === "reactor") { resizeCanvas(); renderReactorView(); }
+        else if (v === "council") renderCouncilView();
+        else if (v === "sparks") renderSparkView(false);
+      }
+
+      function renderReactorView() {
+        renderCoachBar();
+        buildFadersIfNeeded();
+        updateTelemetryAndInspector();
+      }
+
+      function renderAll() {
+        renderTopBars();
+        if (state.view === "reactor") renderReactorView();
+        if (state.view === "council") renderCouncilView();
+        if (state.view === "sparks") renderSparkView(false);
+      }
+
+      document.querySelectorAll(".seg-btn[data-view]").forEach(btn => {
+        btn.onclick = () => { playClick("tap"); switchStudioView(btn.dataset.view); };
+      });
+
+      document.getElementById("btnToggleCoach").onclick = () => {
+        state.coachOpen = false; playClick("tap"); renderCoachBar();
+      };
+      document.getElementById("btnShowCoachAgain").onclick = () => {
+        state.coachOpen = true; playClick("tap"); renderCoachBar();
+      };
+      document.getElementById("btnUndoSim").onclick = popHistory;
+
+      document.getElementById("btnResetBaseline").onclick = () => {
+        pushHistory();
+        state.activeMasters.clear();
+        state.manualBase = { ...state.base };
+        state.sim = { ...state.base };
+        playClick("tap");
+        showToast("↺ 已还原为初始现状基准值");
+        saveToLocal();
+        renderAll();
+      };
+
+      document.getElementById("btnSpinSpark").onclick = () => {
+        playClick("spin");
+        const pool = getFilteredSparks();
+        state.currentSparkIdx = (state.currentSparkIdx + 1) % Math.max(1, pool.length);
+        renderSparkView(true);
+      };
+      document.getElementById("btnPrevSpark").onclick = () => {
+        playClick("tap");
+        const pool = getFilteredSparks();
+        state.currentSparkIdx = (state.currentSparkIdx - 1 + pool.length) % Math.max(1, pool.length);
+        renderSparkView(true);
+      };
+      document.getElementById("sparkZoneSelect").onchange = () => {
+        state.currentSparkIdx = 0;
+        renderSparkView(false);
+      };
+
+      document.getElementById("btnOpenProfile").onclick = () => { playClick("tap"); openProfileDrawer(); };
+      document.getElementById("btnCloseProfile").onclick = () => document.getElementById("profileDrawer").classList.add("is-hidden");
+      document.getElementById("btnApplyProfile").onclick = applyProfileChanges;
+
+      document.getElementById("btnOpenBlueprint").onclick = () => { playClick("tap"); openBlueprintDrawer(); };
+      document.getElementById("btnCloseBlueprint").onclick = () => document.getElementById("blueprintDrawer").classList.add("is-hidden");
+
+      document.getElementById("btnCopyBlueprintMd").onclick = () => {
+        const md = buildBlueprintMarkdown();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(() => {
+            playClick("equip");
+            showToast("✅ 完整 Markdown 通关作战书已复制到剪贴板！");
+          });
+        }
+      };
+
+      document.getElementById("btnSoundToggle").onclick = () => {
+        soundOn = !soundOn;
+        document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+        if (soundOn) playClick("tap");
+      };
+
+      ["profileDrawer", "blueprintDrawer"].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("click", (e) => {
+          if (e.target === el) el.classList.add("is-hidden");
+        });
+      });
+
+      const thBtn = document.getElementById("btnThemeSwitch");
+      if (thBtn) {
+        thBtn.onclick = () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          const next = cur === "light" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", next);
+          document.getElementById("themeIcon").textContent = next === "light" ? "☀️" : "🌙";
+          window.dispatchEvent(new Event("themechange"));
+        };
+      }
+      // Boot Studio
+      loadFromLocal();
+      resizeCanvas();
+      renderAll();
+      if (!animId) animId = requestAnimationFrame(drawReactorFrame);
+    })();
+  </script>
+</body>
+</html>
