@@ -1,6 +1,14 @@
-# 更新记录
+# Changelog · 更新记录
+
+## Documentation · 双语文档 · 2026-12-14
+
+English and Chinese guides now include linked examples, installation steps and diagrams. The installable files are unchanged.
+
+新增中英文切换、安装指南、示例和流程图。安装包保持不变。
 
 ## 1.0.0 · 2026-12-14
+
+Growth diagnosis, experiment planning, offline simulator and original DeepSeek Harness kit.
 
 - 新增 Codex 技能入口，支持五个增长环节的诊断、情景对比和 48 小时实验设计。
 - 提供可单独下载的离线 HTML、模型契约和结构化样板数据，保留原始 Growth Reactor Kit 1.0.0 及其 DeepSeek Harness 插件。
